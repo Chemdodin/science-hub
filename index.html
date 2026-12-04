@@ -83,7 +83,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <button data-view="todo">My To-Do</button>
 <button data-view="links">Quick Links</button>
 </nav>
-<p class="note">No login needed.<br>Links to Drive / Sheets open with your Google login.<br><br>Data comes from the shared Google Sheet. Edit the Sheet and the portal updates.</p>
 </aside>
 <main class="main">
 <div class="topbar">
@@ -95,16 +94,15 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 </div>
 
 <div class="marquee" title="Hover to pause"><span id="marqueeText">Education is not the filling of a pail, but the lighting of a fire. — W. B. Yeats &nbsp;•&nbsp; 教育不是注滿一桶水，而是點燃一把火。 &nbsp;•&nbsp; Every child deserves a champion. &nbsp;•&nbsp;</span></div>
-<div class="quote-bar"><span id="quoteText">“The best teachers teach from the heart, not from the book.”</span><small id="quoteMeta">Quote 1 of 62 • Changes every visit — see the Quotes tab in the Google Sheet to add your own.</small></div>
+<div class="quote-bar"><span id="quoteText">“The best teachers teach from the heart, not from the book.”</span></div>
 
 <section class="view active" id="view-today">
 <div class="grid" id="todayGrid"></div>
-<div class="cal"><h3 style="margin:0 0 6px">This week at a glance</h3><p class="hint" id="weekNote"></p><div id="todayList"></div></div>
+<div class="cal"><h3 style="margin:0 0 6px">This week at a glance</h3><div id="todayList"></div></div>
 </section>
 
 <section class="view" id="view-calendar">
 <h3 style="margin:4px 0">Calendar</h3>
-<p class="hint">Tap a day to see everything on that day. Green underline = something on that day. Orange = today. Filter by type below.</p>
 <div class="chips" id="calFilters">
 <button class="active" data-f="all">All</button><button data-f="school">School</button><button data-f="pd">PD</button><button data-f="competition">Competition</button><button data-f="followup">Follow-up</button>
 </div>
@@ -113,20 +111,17 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view" id="view-pd">
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
-<p class="hint">From the HKEDB Training Calendar. Sorted by closing date, soonest first. Add new courses in the Sheet &gt; PD tab.</p>
 <div class="chips" id="pdFilters"><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
 <div class="grid" id="pdGrid"></div>
 </section>
 
 <section class="view" id="view-competitions">
 <h3 style="margin:4px 0">Competitions</h3>
-<p class="hint">For students. Added by you or teachers in the Sheet &gt; Competitions tab.</p>
 <div class="grid" id="compGrid"></div>
 </section>
 
 <section class="view" id="view-todo">
 <h3 style="margin:4px 0">My To-Do</h3>
-<p class="hint">Type your name — no preset list, as you asked. Your name and your own ticks are saved only in this browser on this device. Items assigned by a panel head come from the Sheet &gt; FollowUps tab — add a row with Owner = colleague name.</p>
 <label style="font-size:13px;font-weight:700">Your name<br><input type="text" id="myName" placeholder="e.g. Christopher Liu" style="margin-top:6px;min-width:260px"></label>
 <div class="todo-form"><input type="text" id="newTask" placeholder="Add a task…" style="flex:1;min-width:200px"><input type="date" id="newDue"><button class="btn" id="addTask">Add</button></div>
 <div id="todoList"></div>
@@ -136,24 +131,17 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view" id="view-links">
 <h3 style="margin:4px 0">Quick Links</h3>
-<p class="hint">These links live in the Sheet &gt; QuickLinks tab. Paste the real Drive / Sheet URLs there — the portal will use them automatically. The cards below are placeholders until then.</p>
 <div id="linksList"></div>
 </section>
 
-<footer> Science Hub • Science Department Daily Portal • Hosted on GitHub Pages (public, general information only). Sensitive documents remain protected by Google login.<br>
-How to update: edit the shared Google Sheet, then publish it — see GOOGLE_SHEET_SETUP.md in the repo. Refresh: once a day is fine.</footer>
+<footer>Science Hub</footer>
 </main>
 </div>
 <script>
 /* ===== CONFIG: paste your published Google Sheet CSV links here =====
    In Google Sheets: File > Share > Publish to web > choose each tab > CSV > copy link.
    Leave blank to use the built-in sample data below. */
-const SHEET_CSV = { events:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=961338125&single=true&output=csv", 
-                   pd:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=771273241&single=true&output=csv", 
-                   competitions:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=1436342056&single=true&output=csv", 
-                   followups:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=1884275687&single=true&output=csv", 
-                   quicklinks:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=1253671096&single=true&output=csv", 
-                   quotes:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvk-9rzbtfbJIbEbElQHdHap6kjyJl-MiwF0Ocztl84JRfy-2dmAMxWCEXYBYHfxkxDK5ohVsiDyxi/pub?gid=1819272138&single=true&output=csv" };
+const SHEET_CSV = { events:"", pd:"", competitions:"", followups:"", quicklinks:"", quotes:"" };
 
 /* ===== SAMPLE DATA — replace by editing the Sheet, not this file ===== */
 const SAMPLE_EVENTS = [
@@ -301,7 +289,6 @@ function renderToday(){
   if(comp)cards.push(`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(comp.prelim)}</span><h3>${esc(comp.title)}</h3><p>${esc(comp.focus||"")} • ${esc(comp.who||"")}<br>Follow up by ${esc(comp.followup||"—")}</p><a class="btn secondary" href="#" onclick="showView('competitions');return false">View details →</a></div>`);
   $("#todayGrid").innerHTML=cards.join("");
   const due=DATA.followups.filter(f=>f.status!=="Done"&&f.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
-  $("#weekNote").textContent="Upcoming from your calendar: STEAM Week 1–5 Mar 2027, Term 2 Uniform Test 15–19 Mar, Term 2 Assessment 24 May–4 Jun.";
   $("#todayList").innerHTML=due.map(f=>{const n=daysLeft(f.due);return `<div class="todo"><span style="font-size:18px">${n!==null&&n<0?"⚠":n===0?"🔔":"•"}</span><div><b>${esc(f.task)}</b><br><span class="hint">Due ${fmt(f.due)}${n!==null?` • ${n<0?Math.abs(n)+" days overdue":n===0?"due today":n+" days left"}`:""} • ${esc(f.owner||"")}</span></div></div>`}).join("")||"<p class='hint'>No follow-ups due soon.</p>";
 }
 function renderPD(){
@@ -309,7 +296,7 @@ function renderPD(){
   $("#pdGrid").innerHTML=list.map(p=>`<div class="card">${closingBadge(p.close)}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}<br>Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
-  $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a></div>`).join("")||"<p class='hint'>No competitions yet — add one in the Sheet &gt; Competitions tab.</p>";
+  $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a></div>`).join("")||"<p>No competitions yet.</p>";
 }
 function renderLinks(){
   $("#linksList").innerHTML=DATA.links.filter(l=>match(query,l.label,l.note)).map(l=>`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.label)} →</b><small>${esc(l.note||"")}</small></a>`).join("");
@@ -347,10 +334,10 @@ function renderTodo(){
   const name=($("#myName").value||"").trim();
   const all=loadTodos();
   const mine=all.filter(t=>!name||t.owner.toLowerCase()===name.toLowerCase());
-  $("#todoList").innerHTML=mine.length?mine.map((t,i)=>{const idx=all.indexOf(t);return `<label class="todo"><input type="checkbox" data-i="${idx}" ${t.done?"checked":""}><span class="${t.done?"done":""}"><b>${esc(t.task)}</b><br><span class="hint">${esc(t.owner||"")} • Due ${fmt(t.due)||"no date"}</span></span></label>`}).join(""):"<p class='hint'>No personal tasks yet. Add one above, or pick your name to see tasks assigned to you.</p>";
+  $("#todoList").innerHTML=mine.length?mine.map((t,i)=>{const idx=all.indexOf(t);return `<label class="todo"><input type="checkbox" data-i="${idx}" ${t.done?"checked":""}><span class="${t.done?"done":""}"><b>${esc(t.task)}</b><br><span class="hint">${esc(t.owner||"")} • Due ${fmt(t.due)||"no date"}</span></span></label>`}).join(""):"<p class='hint'>No personal tasks yet.</p>";
   $$("#todoList input[type=checkbox]").forEach(cb=>cb.onchange=()=>{const a=loadTodos();a[+cb.dataset.i].done=cb.checked;saveTodos(a);renderTodo()});
   const assigned=DATA.followups.filter(f=>!name||f.owner.toLowerCase().includes(name.toLowerCase())||f.owner.toLowerCase().includes("all"));
-  $("#assignedList").innerHTML=assigned.map(f=>`<div class="todo"><span>•</span><div><b>${esc(f.task)}</b><br><span class="hint">Owner: ${esc(f.owner)} • Due ${fmt(f.due)} • Assigned by ${esc(f.by||"")} • ${esc(f.status||"")}</span></div></div>`).join("")||"<p class='hint'>No assigned follow-ups for that name.</p>";
+  $("#assignedList").innerHTML=assigned.map(f=>`<div class="todo"><span>•</span><div><b>${esc(f.task)}</b><br><span class="hint">Owner: ${esc(f.owner)} • Due ${fmt(f.due)} • Assigned by ${esc(f.by||"")} • ${esc(f.status||"")}</span></div></div>`).join("")||"<p>None.</p>";
 }
 function showView(v){$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));window.scrollTo({top:0,behavior:"smooth"});if(v==="calendar")renderCal();if(v==="todo")renderTodo()}
 $$(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -368,7 +355,6 @@ function renderQuotes(){
   const day=Math.floor(Date.now()/86400000);
   const q=qs[day%qs.length];
   $("#quoteText").textContent="“"+q+"”";
-  $("#quoteMeta").textContent=`Quote ${(day%qs.length)+1} of ${qs.length} • Changes every visit — see the Quotes tab in the Google Sheet to add your own.`;
   const m=qs.slice(day%qs.length,day%qs.length+4);while(m.length<4)m.push(qs[m.length%qs.length]);
   $("#marqueeText").textContent=m.join("   •   ")+"   •   ";
 }
