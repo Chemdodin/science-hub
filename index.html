@@ -54,6 +54,8 @@ a{color:var(--teal)}
 .days .day.has{border-bottom:4px solid var(--teal)}
 .days .day.selected{outline:3px solid var(--teal)}
 .days .day.empty{background:transparent;cursor:default}
+.days.week .day{min-height:96px;text-align:left;padding:8px;font-size:11px;line-height:1.45;white-space:normal}
+.days.week .day b{font-size:12px}
 .linkrow{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;text-decoration:none;color:var(--ink)}
 .linkrow b{font-size:14px}.linkrow small{display:block;color:var(--muted);margin-top:3px;font-size:12px;line-height:1.5}
 .todo{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #FFF0D6;font-size:14px;line-height:1.5}
@@ -64,6 +66,7 @@ input[type=text],input[type=date],select{padding:10px 12px;border:1px solid var(
 .hint{font-size:12px;color:var(--muted);line-height:1.6}
 footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 @media(max-width:720px){
+.days.week{grid-template-columns:1fr}.days.week .day{min-height:auto}
 .layout{flex-direction:column}.sidebar{width:auto;height:auto;position:static;padding:14px}
 .sidebar h1{font-size:22px}.nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap}
 .sidebar .note{display:none}.main{padding:14px 14px 32px}.grid{grid-template-columns:1fr}.search{min-width:0;width:100%}
@@ -98,7 +101,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view active" id="view-today">
 <div class="grid" id="todayGrid"></div>
-<div class="cal"><h3 style="margin:0 0 6px">This week at a glance</h3><div id="todayList"></div></div>
+<div class="cal"><h3 style="margin:0 0 6px">This week</h3><div class="days week" id="weekGrid"></div><div id="weekDetail" style="margin-top:12px"></div></div>
 </section>
 
 <section class="view" id="view-calendar">
@@ -289,7 +292,34 @@ function renderToday(){
   if(comp)cards.push(`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(comp.prelim)}</span><h3>${esc(comp.title)}</h3><p>${esc(comp.focus||"")} • ${esc(comp.who||"")}<br>Follow up by ${esc(comp.followup||"—")}</p><a class="btn secondary" href="#" onclick="showView('competitions');return false">View details →</a></div>`);
   $("#todayGrid").innerHTML=cards.join("");
   const due=DATA.followups.filter(f=>f.status!=="Done"&&f.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
-  $("#todayList").innerHTML=due.map(f=>{const n=daysLeft(f.due);return `<div class="todo"><span style="font-size:18px">${n!==null&&n<0?"⚠":n===0?"🔔":"•"}</span><div><b>${esc(f.task)}</b><br><span class="hint">Due ${fmt(f.due)}${n!==null?` • ${n<0?Math.abs(n)+" days overdue":n===0?"due today":n+" days left"}`:""} • ${esc(f.owner||"")}</span></div></div>`}).join("")||"<p class='hint'>No follow-ups due soon.</p>";
+  renderWeek();
+}
+
+function weekItems(ds){
+  const out=[];
+  DATA.events.filter(e=>ds>=e.start&&ds<=e.end).forEach(e=>out.push(e.title));
+  DATA.pd.filter(x=>x.event===ds).forEach(x=>out.push("PD: "+x.title));
+  DATA.pd.filter(x=>x.close===ds).forEach(x=>out.push("PD closes: "+x.title));
+  DATA.competitions.filter(c=>c.prelim===ds||c.final===ds).forEach(c=>out.push(c.title));
+  DATA.followups.filter(f=>f.due===ds).forEach(f=>out.push("To-do: "+f.task));
+  return out;
+}
+function renderWeek(){
+  const now=new Date();
+  const dsOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const todayStr=dsOf(now);
+  const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  let html="";
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const ds=dsOf(d), items=weekItems(ds);
+    html+=`<div class="day ${ds===todayStr?"today":""} ${items.length?"has":""}" data-date="${ds}"><b>${names[i]} ${d.getDate()}</b><br>${items.map(x=>esc(x)).join("<br>")||"—"}</div>`;
+  }
+  const g=$("#weekGrid"); if(!g) return;
+  g.innerHTML=html;
+  $$("#weekGrid .day").forEach(el=>el.onclick=()=>{$$("#weekGrid .day").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");const ds=el.dataset.date;const items=weekItems(ds);$("#weekDetail").innerHTML=`<h4 style="margin:0 0 6px">${fmt(ds)}</h4>`+(items.length?items.map(x=>`<p style="margin:4px 0">• ${esc(x)}</p>`).join(""):"<p>Nothing on this day.</p>")});
+  const todayEl=g.querySelector(`[data-date="${todayStr}"]`); if(todayEl) todayEl.click();
 }
 function renderPD(){
   const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
