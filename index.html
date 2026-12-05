@@ -111,6 +111,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view" id="view-pd">
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
+<a id="pdSheetLink" class="btn secondary" href="#" target="_blank" rel="noopener" style="display:none;margin:8px 0">Review latest PD in Google Sheet →</a>
 <div class="chips" id="pdFilters"><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
 <div class="grid" id="pdGrid"></div>
 </section>
@@ -141,7 +142,9 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 /* ===== CONFIG: paste your published Google Sheet CSV links here =====
    In Google Sheets: File > Share > Publish to web > choose each tab > CSV > copy link.
    Leave blank to use the built-in sample data below. */
-const SHEET_CSV = { events:"", pd:"", competitions:"", followups:"", quicklinks:"", quotes:"" };
+const SHEET_CSV = { events:"", pd:"https://docs.google.com/spreadsheets/d/1wq5AMeT77LYIe4w-yRRL84lkq17YbtpWEqD0R7QBm7s/export?format=csv", competitions:"", followups:"", quicklinks:"", quotes:"" };
+/* Paste the normal Google Sheet link here to show a "Review latest PD" button on the PD page, e.g. "https://docs.google.com/spreadsheets/d/...." */
+const PD_SHEET_URL = "https://docs.google.com/spreadsheets/d/1wq5AMeT77LYIe4w-yRRL84lkq17YbtpWEqD0R7QBm7s/edit";
 
 /* ===== SAMPLE DATA — replace by editing the Sheet, not this file ===== */
 const SAMPLE_EVENTS = [
@@ -259,12 +262,36 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 let DATA={events:SAMPLE_EVENTS,pd:SAMPLE_PD,competitions:SAMPLE_COMPETITIONS,followups:SAMPLE_FOLLOWUPS,links:SAMPLE_LINKS,quotes:QUOTES};
 let calCursor=new Date(2026,11,1), calFilter="all", pdFilter="all", query="";
 function parseCSV(text){const rows=[];let row=[],cur="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(v=>String(v).trim()!==""))}
+
+function parseUKDate(s){
+  if(!s) return "";
+  s=String(s).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  const months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+  const m=s.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if(!m||months[m[2].toLowerCase()]===undefined) return "";
+  const d=new Date(+m[3],months[m[2].toLowerCase()],+m[1]);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function lastUKDate(s){
+  if(!s) return "";
+  const all=[...String(s).matchAll(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/g)];
+  if(!all.length) return parseUKDate(s);
+  return parseUKDate(all[all.length-1][0]);
+}
+function pdCat(s){
+  s=String(s||"").toLowerCase();
+  if(s.includes("steam")) return "STEAM";
+  if(s.includes("ai")||s.includes("artificial intelligence")) return "AI";
+  if(s.includes("information technology")||s.includes("computer")) return "IT";
+  return "Science";
+}
 async function tryLoadSheet(){
   for(const [key,url] of Object.entries(SHEET_CSV)){
     if(!url) continue;
     try{const r=await fetch(url);if(!r.ok)continue;const rows=parseCSV(await r.text());const h=rows[0].map(x=>x.trim().toLowerCase());const out=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||"");return o});
       if(key==="events")DATA.events=out.map(o=>({title:o.title,start:o.start||o.date,end:o.end||o.start||o.date,type:(o.type||"school").toLowerCase(),detail:o.detail||o.notes||""})).filter(x=>x.title);
-      if(key==="pd")DATA.pd=out.map(o=>({title:o.title,cat:o.category||o.cat||"Science",org:o.organiser||o.organizer||"",event:o.event||o["event date"]||"",close:o.close||o["closing date"]||"",mode:o.mode||"",link:o.link||o["apply link"]||"#"})).filter(x=>x.title);
+      if(key==="pd")DATA.pd=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:o.mode||o["mode / venue"]||"",link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);
       if(key==="competitions")DATA.competitions=out.map(o=>({title:o.title,org:o.organiser||o.organizer||"",who:o.who||o.eligible||"",focus:o.focus||"",prelim:o.prelim||o["preliminary date"]||"",prelimDetail:o.prelimdetail||o["preliminary"]||"",final:o.final||o["final date"]||"",finalDetail:o.finaldetail||o.final||"",team:o.team||"",prizes:o.prizes||"",followup:o.followup||o["follow up"]||"",link:o.link||"#",note:o.note||""})).filter(x=>x.title);
       if(key==="followups")DATA.followups=out.map(o=>({task:o.task,owner:o.owner||"",due:o.due||o["due date"]||"",by:o.by||o["assigned by"]||"",status:o.status||"Open"})).filter(x=>x.task);
       if(key==="quicklinks")DATA.links=out.map(o=>({label:o.label||o.title,note:o.note||"",url:o.url||o.link||"#"})).filter(x=>x.label);
@@ -319,6 +346,7 @@ function renderWeek(){
   const todayEl=g.querySelector(`[data-date="${todayStr}"]`); if(todayEl) todayEl.click();
 }
 function renderPD(){
+  const l=$("#pdSheetLink"); if(l){ if(PD_SHEET_URL){ l.style.display="inline-block"; l.href=PD_SHEET_URL; } else { l.style.display="none"; } }
   const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
   $("#pdGrid").innerHTML=list.map(p=>`<div class="card">${closingBadge(p.close)}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}<br>Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
