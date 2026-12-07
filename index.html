@@ -64,6 +64,46 @@ a{color:var(--teal)}
 input[type=text],input[type=date],select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
 .todo-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .hint{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ===== Forms view (added) ===== */
+.fm-panel{max-width:860px}
+.fm-panel .fm-lab{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.fm-panel .fm-field{margin:10px 0}
+.fm-panel input[type=text],.fm-panel input[type=date],.fm-panel input[type=number],.fm-panel input[type=tel],.fm-panel select,.fm-panel textarea{width:100%}
+.fm-panel input[type=number],.fm-panel input[type=tel],.fm-panel textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;font-family:inherit}
+.fm-row{display:flex;gap:10px;flex-wrap:wrap}
+.fm-row>div{flex:1;min-width:150px}
+.fm-radio label{font-weight:400;margin-right:14px;font-size:14px;line-height:2}
+.fm-check label{display:block;font-weight:400;font-size:14px;line-height:1.9}
+.fm-ptable{width:100%;border-collapse:collapse;margin:6px 0}
+.fm-ptable th,.fm-ptable td{padding:3px;font-size:12px;text-align:left}
+.fm-ptable input,.fm-ptable select{width:100%;padding:7px 8px;font-size:13px}
+.fm-status{min-height:18px}
+/* ===== Print area (added) ===== */
+#printArea{display:none}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important}
+  @page{size:A4;margin:10mm}
+}
+.fm-doc{color:#000;font-size:13px;line-height:1.55;font-family:Arial,Helvetica,sans-serif}
+.fm-doc .fm-code{text-align:right;font-size:12px}
+.fm-doc .fm-school{text-align:center;font-weight:700;font-size:15px;line-height:1.45}
+.fm-doc h2{text-align:center;font-size:18px;margin:8px 0 6px}
+.fm-doc h3{font-size:14px;margin:14px 0 4px}
+.fm-doc table{width:100%;border-collapse:collapse;margin:8px 0}
+.fm-doc th,.fm-doc td{border:1px solid #444;padding:5px 8px;text-align:left;font-size:12.5px;vertical-align:top}
+.fm-doc th{background:#f2f2f2;font-weight:700}
+.fm-doc table.fm-lay th{width:26%}
+.fm-doc .fm-sig td{height:56px}
+.fm-pagebreak{break-before:page;page-break-before:always}
+.fm-notice-page{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6mm;height:270mm;break-after:page;page-break-after:always}
+.fm-notice-page:last-child{break-after:auto;page-break-after:auto}
+.fm-notice{border:1.5px solid #000;padding:9mm 8mm;font-size:13.5px;line-height:1.65;color:#000;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.fm-notice .fm-ncode{font-size:11.5px}
+.fm-notice .fm-nschool{text-align:center;font-weight:700;font-size:14.5px;line-height:1.45}
+.fm-notice .fm-ntitle{text-align:center;font-weight:800;font-size:17px;margin:8px 0 14px;text-decoration:underline}
+.fm-notice p{margin:8px 0}
 footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 @media(max-width:720px){
 .days.week{grid-template-columns:1fr}.days.week .day{min-height:auto}
@@ -85,6 +125,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <button data-view="competitions">Competitions</button>
 <button data-view="todo">My To-Do</button>
 <button data-view="links">Quick Links</button>
+<button data-view="forms">Forms</button>
 </nav>
 </aside>
 <main class="main">
@@ -136,6 +177,238 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <h3 style="margin:4px 0">Quick Links</h3>
 <div id="linksList"></div>
 </section>
+<section class="view" id="view-forms">
+<h3 style="margin:4px 0">Forms</h3>
+<p class="hint">Fill in a form, then download a filled PDF copy (print &rarr; &ldquo;Save as PDF&rdquo;) to send for approval.</p>
+<div class="grid" id="fmGrid">
+<div class="card"><span class="tag teal">HR/F027T</span><h3>Leave Application (Teaching Staff)</h3><p>Apply for leave and record lesson swap arrangements.</p><button class="btn" onclick="fmOpen('leave')">Open form &rarr;</button></div>
+<div class="card"><span class="tag teal">CM-02</span><h3>Request for Messengerial Service</h3><p>Ask the school messengers to deliver or collect items. &#26657;&#24037;&#26381;&#21209;&#30003;&#35531;&#12290;</p><button class="btn" onclick="fmOpen('messenger')">Open form &rarr;</button></div>
+<div class="card"><span class="tag teal">OLE-07</span><h3>Application for Student Outings</h3><p>Apply for a student outing, with the student list. &#23416;&#29983;&#22806;&#20986;&#27963;&#21205;&#30003;&#35531;&#12290;</p><button class="btn" onclick="fmOpen('outings')">Open form &rarr;</button></div>
+<div class="card"><span class="tag teal">REPORT CARD</span><h3>Request for Data Amendment (Student's Report Card)</h3><p>Request changes to assessment data (AA) or student data (SD / OLE) on report cards.</p><button class="btn" onclick="fmOpen('amendment')">Open form &rarr;</button></div>
+<div class="card"><span class="tag teal">STD-37E</span><h3>Interview Notice (batch)</h3><p>Enter or paste a class list and print interview notices, 4 on an A4 page.</p><button class="btn" onclick="fmOpen('interview')">Open form &rarr;</button></div>
+</div>
+
+<div class="fm-panel" id="fm-panel-leave" style="display:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>Leave Application (Teaching Staff) &mdash; HR/F027T</h3>
+<div class="fm-field"><span class="fm-lab">School</span><div class="fm-radio">
+<label><input type="radio" name="fmLvSchool" value="Primary"> Primary Section</label>
+<label><input type="radio" name="fmLvSchool" value="Secondary" checked> Secondary Section</label></div></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmLvName">Name</label><input type="text" id="fmLvName"></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvStaffNo">Staff No.</label><input type="text" id="fmLvStaffNo"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmLvFromDate">Leave From (date)</label><input type="date" id="fmLvFromDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvFromTime">Leave From (time)</label><input type="text" id="fmLvFromTime" placeholder="e.g. 08:00"></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvToDate">Leave To (date)</label><input type="date" id="fmLvToDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvToTime">Leave To (time)</label><input type="text" id="fmLvToTime" placeholder="e.g. 17:00"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmLvDays">Total Days</label><input type="text" id="fmLvDays"></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvHours">Total Hours</label><input type="text" id="fmLvHours"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Leave Type</span><div class="fm-radio">
+<label><input type="radio" name="fmLvType" value="Sick"> Sick</label>
+<label><input type="radio" name="fmLvType" value="Marriage"> Marriage</label>
+<label><input type="radio" name="fmLvType" value="Maternity"> Maternity</label>
+<label><input type="radio" name="fmLvType" value="Jury Duty"> Jury Duty</label>
+<label><input type="radio" name="fmLvType" value="Compassionate"> Compassionate</label>
+<label><input type="radio" name="fmLvType" value="Official"> Official</label>
+<label><input type="radio" name="fmLvType" value="Casual"> Casual</label>
+<label><input type="radio" name="fmLvType" value="Paternity"> Paternity</label>
+<label><input type="radio" name="fmLvType" value="No Pay"> No Pay</label></div></div>
+<div class="fm-field"><label class="fm-lab" for="fmLvRemarks">Remarks</label><textarea id="fmLvRemarks" rows="2"></textarea></div>
+<div class="fm-field"><span class="fm-lab">Lesson Swap Arrangement</span>
+<table class="fm-ptable"><thead><tr><th>Orig Date</th><th>Period</th><th>Class</th><th>Subject</th><th>New Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Teacher</th></tr></thead><tbody id="fmLvSwBody"></tbody></table></div>
+<button class="btn" onclick="fmDownloadLeave()">Download filled form (PDF)</button>
+<p class="hint">Choose &lsquo;Save as PDF&rsquo; in the print dialog.</p>
+<p class="hint fm-status" id="fm-status-leave"></p>
+</div>
+
+<div class="fm-panel" id="fm-panel-messenger" style="display:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>Request for Messengerial Service &#30003;&#35531;&#26657;&#24037;&#26381;&#21209; &mdash; CM-02</h3>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsDate">Date &#26085;&#26399;</label><input type="date" id="fmMsDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsName">Applicant Name &#30003;&#35531;&#20154;&#22995;&#21517;</label><input type="text" id="fmMsName"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsDept">Dept / Team / Subject &#37096;&#38272;/&#32068;&#21029;/&#31185;&#30446;</label><input type="text" id="fmMsDept"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsExt">Ext &#20839;&#32218;</label><input type="text" id="fmMsExt"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsMobile">Mobile &#25163;&#25552;&#38651;&#35441;</label><input type="tel" id="fmMsMobile"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Service &#26381;&#21209;</span><div class="fm-radio">
+<label><input type="radio" name="fmMsService" value="Delivery" checked> Delivery &#27966;&#36865;</label>
+<label><input type="radio" name="fmMsService" value="Collection"> Collection &#38936;&#21462;</label></div></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsItem">Item Type &#29289;&#21697;&#39006;&#21029;</label><select id="fmMsItem">
+<option>EDB Materials</option><option>Forms/Application</option><option>Certificate/Prize/Trophy</option><option>Documents</option><option>Teaching/Learning Kit</option><option>Book/Magazine</option><option>Student Artwork</option><option>Others</option></select></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsItemOther">If &ldquo;Others&rdquo;, please specify &#20854;&#20182;&#35531;&#35443;&#26126;</label><input type="text" id="fmMsItemOther"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsQty">Qty &#25976;&#37327;</label><input type="text" id="fmMsQty"></div>
+</div>
+<div class="fm-field"><label class="fm-lab" for="fmMsWeight">Estimated weight &amp; size &#20272;&#35336;&#37325;&#37327;&#21450;&#39636;&#31309;</label><input type="text" id="fmMsWeight"></div>
+<div class="fm-field"><span class="fm-lab">Attachments &#38468;&#20214;</span><div class="fm-check">
+<label><input type="checkbox" name="fmMsAttach" value="Related document"> Related document &#30456;&#38364;&#25991;&#20214;</label>
+<label><input type="checkbox" name="fmMsAttach" value="Cash/Cheque"> Cash / Cheque &#29694;&#37329;/&#25903;&#31080;</label></div>
+<label class="fm-lab" for="fmMsAmount">Cash / cheque amount &#37329;&#38989;</label><input type="text" id="fmMsAmount"></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsOrg">Organisation &#27231;&#27083;</label><input type="text" id="fmMsOrg"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsContactName">Contact Person &#32879;&#32097;&#20154;</label><div class="fm-radio">
+<label><input type="radio" name="fmMsTitle" value="Mr." checked> Mr.</label>
+<label><input type="radio" name="fmMsTitle" value="Ms."> Ms.</label></div><input type="text" id="fmMsContactName"></div>
+</div>
+<div class="fm-field"><label class="fm-lab" for="fmMsAddr">Address &#22320;&#22336;</label><input type="text" id="fmMsAddr"></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsTel">Tel &#38651;&#35441;</label><input type="tel" id="fmMsTel"></div>
+<div class="fm-field"><label class="fm-lab" for="fmMsHours">Office Hours &#36774;&#20844;&#26178;&#38291;</label><input type="text" id="fmMsHours"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmMsByDate">Complete By (date) &#23436;&#25104;&#26085;&#26399;</label><input type="date" id="fmMsByDate"></div>
+<div class="fm-field"><span class="fm-lab">AM / PM</span><div class="fm-radio">
+<label><input type="radio" name="fmMsByAmpm" value="AM"> AM</label>
+<label><input type="radio" name="fmMsByAmpm" value="PM"> PM</label></div></div>
+</div>
+<div class="fm-field"><label class="fm-lab" for="fmMsRemarks">Remarks &#20633;&#35387;</label><textarea id="fmMsRemarks" rows="2"></textarea></div>
+<button class="btn" onclick="fmDownloadMessenger()">Download filled form (PDF)</button>
+<p class="hint">Choose &lsquo;Save as PDF&rsquo; in the print dialog.</p>
+<p class="hint fm-status" id="fm-status-messenger"></p>
+</div>
+
+<div class="fm-panel" id="fm-panel-outings" style="display:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>Application for Student Outings &#23416;&#29983;&#22806;&#20986;&#27963;&#21205;&#30003;&#35531; &mdash; OLE-07</h3>
+<div class="fm-field"><span class="fm-lab">Nature &#24615;&#36074;</span><div class="fm-radio">
+<label><input type="radio" name="fmOuNature" value="Curriculum-related" checked> Curriculum-related &#35506;&#31243;&#30456;&#38364;</label>
+<label><input type="radio" name="fmOuNature" value="Others"> Others &#20854;&#20182;</label></div></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuFunc">Function Name &#27963;&#21205;&#21517;&#31281;</label><input type="text" id="fmOuFunc"></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmOuDate">Date &#26085;&#26399;</label><input type="date" id="fmOuDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuTime">Time &#26178;&#38291;</label><input type="text" id="fmOuTime" placeholder="e.g. 09:00 - 16:00"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuVenue">Venue &#22320;&#40670;</label><input type="text" id="fmOuVenue"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Transport &#20132;&#36890;&#23433;&#25490;</span><div class="fm-radio">
+<label><input type="radio" name="fmOuTrans" value="Arranged by school" checked> Arranged by school &#30001;&#26657;&#26041;&#23433;&#25490;</label>
+<label><input type="radio" name="fmOuTrans" value="Self-arranged"> Self-arranged &#33258;&#34892;&#23433;&#25490;</label></div></div>
+<div class="fm-row">
+<div class="fm-field"><span class="fm-lab">If arranged by school</span><div class="fm-radio">
+<label><input type="radio" name="fmOuTrip" value="Single trip"> Single trip &#21934;&#31243;</label>
+<label><input type="radio" name="fmOuTrip" value="Round trip" checked> Round trip &#20358;&#22238;</label></div></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuArr">Arrival time to school &#22238;&#26657;&#26178;&#38291;</label><input type="text" id="fmOuArr"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuDep">Departure time from venue &#38626;&#38283;&#22320;&#40670;&#26178;&#38291;</label><input type="text" id="fmOuDep"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmOuTM">Teachers &mdash; Male &#32769;&#24107;(&#30007;)</label><input type="number" id="fmOuTM" min="0"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuTF">Teachers &mdash; Female &#32769;&#24107;(&#22899;)</label><input type="number" id="fmOuTF" min="0"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuTT">Teachers &mdash; Total &#32769;&#24107;&#32317;&#25976;</label><input type="number" id="fmOuTT" min="0"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmOuSM">Students &mdash; Male &#23416;&#29983;(&#30007;)</label><input type="number" id="fmOuSM" min="0"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuSF">Students &mdash; Female &#23416;&#29983;(&#22899;)</label><input type="number" id="fmOuSF" min="0"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuST">Students &mdash; Total &#23416;&#29983;&#32317;&#25976;</label><input type="number" id="fmOuST" min="0"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmOuAge">Age range &#24180;&#40801;</label><input type="text" id="fmOuAge"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuCost">Cost per participant &#27599;&#20301;&#21443;&#21152;&#32773;&#36027;&#29992;</label><input type="text" id="fmOuCost"></div>
+</div>
+<div class="fm-field"><label class="fm-lab" for="fmOuExpItems">Projected expenditure &mdash; items &#38928;&#35336;&#25903;&#20986;&#38917;&#30446; (one per line, e.g. &ldquo;Coach hire &mdash; $1,200&rdquo;)</label><textarea id="fmOuExpItems" rows="3"></textarea></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuExpTotal">Projected expenditure &mdash; total &#32317;&#25976;</label><input type="text" id="fmOuExpTotal"></div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmOuAssist">Assisting teachers &#21332;&#21161;&#32769;&#24107;</label><input type="text" id="fmOuAssist"></div>
+<div class="fm-field"><label class="fm-lab" for="fmOuTic">Teacher-in-charge &#36000;&#36012;&#32769;&#24107;</label><input type="text" id="fmOuTic"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Student List &#23416;&#29983;&#21517;&#21934;</span>
+<table class="fm-ptable"><thead><tr><th style="width:36px">No.</th><th>Class</th><th>Class No.</th><th>Student Name</th><th style="width:76px">Gender</th><th>Parent Emergency Contact &#23478;&#38263;&#32202;&#24613;&#32879;&#32097;</th><th style="width:44px"></th></tr></thead><tbody id="fmOuStuBody"></tbody></table>
+<button type="button" class="btn ghost" onclick="fmOuAddRow()">+ Add student row</button></div>
+<button class="btn" onclick="fmDownloadOutings()">Download filled form (PDF)</button>
+<p class="hint">Choose &lsquo;Save as PDF&rsquo; in the print dialog. The student list prints on a second page.</p>
+<p class="hint fm-status" id="fm-status-outings"></p>
+</div>
+
+<div class="fm-panel" id="fm-panel-amendment" style="display:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>Request for Data Amendment (Student's Report Card)</h3>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmAmDate">Submission Date</label><input type="date" id="fmAmDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmTeacher">Teacher Involved</label><input type="text" id="fmAmTeacher"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><span class="fm-lab">Term</span><div class="fm-radio">
+<label><input type="radio" name="fmAmTerm" value="1"> 1</label>
+<label><input type="radio" name="fmAmTerm" value="2"> 2</label>
+<label><input type="radio" name="fmAmTerm" value="P"> P</label></div></div>
+<div class="fm-field"><span class="fm-lab">Data Type</span><div class="fm-radio">
+<label><input type="radio" name="fmAmType" value="AA"> AA</label>
+<label><input type="radio" name="fmAmType" value="SD"> SD</label>
+<label><input type="radio" name="fmAmType" value="OLE"> OLE</label></div></div>
+</div>
+<h4>Section A &mdash; Assessment Data (AA)</h4>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmAmSubject">Subject concerned</label><input type="text" id="fmAmSubject"></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmClasses">Classes / groups concerned</label><input type="text" id="fmAmClasses"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Assessment Type</span><div class="fm-radio">
+<label><input type="radio" name="fmAmAssess" value="Uniform Test"> Uniform Test</label>
+<label><input type="radio" name="fmAmAssess" value="Assessment"> Assessment</label>
+<label><input type="radio" name="fmAmAssess" value="PreMock"> PreMock</label>
+<label><input type="radio" name="fmAmAssess" value="Mock"> Mock</label>
+<label><input type="radio" name="fmAmAssess" value="PBL report"> PBL report</label></div></div>
+<div class="fm-field"><span class="fm-lab">Amendment items</span><div class="fm-check">
+<label><input type="checkbox" name="fmAmAaItems" value="Assessment Paper Mark"> Assessment Paper Mark</label>
+<label><input type="checkbox" name="fmAmAaItems" value="Term-end Daily Mark"> Term-end Daily Mark</label>
+<label><input type="checkbox" name="fmAmAaItems" value="Term-end Subject Remarks"> Term-end Subject Remarks</label></div></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmAaAttach">Attachments</label><input type="text" id="fmAmAaAttach"></div>
+<h4>Section B &mdash; Student Data / OLE (SD / OLE)</h4>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmAmStuName">Student name</label><input type="text" id="fmAmStuName"></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmStuClass">Class</label><input type="text" id="fmAmStuClass"></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmStuNo">Class No.</label><input type="text" id="fmAmStuNo"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Amendment items</span><div class="fm-check">
+<label><input type="checkbox" name="fmAmSdItems" value="CT Comment"> 1. CT Comment</label>
+<label><input type="checkbox" name="fmAmSdItems" value="Conduct and Generic Skills"> 2. Conduct and Generic Skills</label>
+<label><input type="checkbox" name="fmAmSdItems" value="Class Committee and Subject Representatives List"> 3. Class Committee and Subject Representatives List</label>
+<label><input type="checkbox" name="fmAmSdItems" value="Award Nomination"> 4. Award Nomination</label>
+<label><input type="checkbox" name="fmAmSdItems" value="OLE (Clubs &amp; Services)"> 5. OLE (Clubs &amp; Services)</label>
+<label><input type="checkbox" name="fmAmSdItems" value="OLE Achievements"> 6. OLE Achievements</label>
+<label><input type="checkbox" name="fmAmSdItems" value="Merit or Demerit Record"> 7. Merit or Demerit Record</label></div></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmSdAttach">Attachments</label><input type="text" id="fmAmSdAttach"></div>
+<div class="fm-field"><span class="fm-lab">Details of amendment</span>
+<input type="text" id="fmAmDetail1" placeholder="1." style="margin-bottom:6px">
+<input type="text" id="fmAmDetail2" placeholder="2." style="margin-bottom:6px">
+<input type="text" id="fmAmDetail3" placeholder="3." style="margin-bottom:6px">
+<input type="text" id="fmAmDetail4" placeholder="4."></div>
+<div class="fm-field"><label class="fm-lab" for="fmAmReasons">Reasons of amendment</label><textarea id="fmAmReasons" rows="2"></textarea></div>
+<button class="btn" onclick="fmDownloadAmendment()">Download filled form (PDF)</button>
+<p class="hint">Choose &lsquo;Save as PDF&rsquo; in the print dialog.</p>
+<p class="hint fm-status" id="fm-status-amendment"></p>
+</div>
+
+<div class="fm-panel" id="fm-panel-interview" style="display:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>Interview Notice (batch) &mdash; STD-37E</h3>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmInTeacher">Teacher</label><input type="text" id="fmInTeacher" value="Mr. Law Chi Wang"></div>
+<div class="fm-field"><label class="fm-lab" for="fmInRegarding">Regarding</label><input type="text" id="fmInRegarding"></div>
+</div>
+<div class="fm-row">
+<div class="fm-field"><label class="fm-lab" for="fmInDate">Date</label><input type="date" id="fmInDate"></div>
+<div class="fm-field"><label class="fm-lab" for="fmInWeek">Week (weekday)</label><input type="text" id="fmInWeek" placeholder="e.g. Tue"></div>
+<div class="fm-field"><label class="fm-lab" for="fmInTime">Time</label><input type="text" id="fmInTime" placeholder="e.g. 1:20pm"></div>
+<div class="fm-field"><label class="fm-lab" for="fmInVenue">Venue</label><input type="text" id="fmInVenue"></div>
+</div>
+<div class="fm-field"><span class="fm-lab">Students</span>
+<table class="fm-ptable"><thead><tr><th>Class</th><th>Class No.</th><th>Name</th><th style="width:44px"></th></tr></thead><tbody id="fmInStuBody"></tbody></table>
+<button type="button" class="btn ghost" onclick="fmInAddRow()">+ Add row</button></div>
+<div class="fm-field"><label class="fm-lab" for="fmInPaste">Paste rows from Excel / Google Sheets (Class, Class No., Name per line, tab- or comma-separated)</label>
+<textarea id="fmInPaste" rows="4" placeholder="e.g.&#10;5A&#9;12&#9;Chan Tai Man&#10;5A&#9;13&#9;Lee Siu Ming"></textarea>
+<button type="button" class="btn secondary" onclick="fmInPasteAdd()" style="margin-top:6px">Add pasted rows</button></div>
+<button class="btn" onclick="fmGenInterview()">Generate &amp; print notices</button>
+<p class="hint">Notices print 4 on an A4 page (2 &times; 2). Choose &lsquo;Save as PDF&rsquo; in the print dialog if you want a file.</p>
+<p class="hint fm-status" id="fm-status-interview"></p>
+</div>
+</section>
+
 
 <footer>Science Hub</footer>
 </main>
@@ -431,5 +704,199 @@ function renderQuotes(){
 }
 (async function init(){await tryLoadSheet();renderQuotes();renderToday();renderPD();renderComp();renderLinks();renderCal();renderTodo()})();
 </script>
+
+<div id="printArea"></div>
+<script>
+/* ===== FORMS (added) ===== */
+// Paste the Apps Script Web App URL here to enable saving records to the "Science Hub — Form Records" sheet.
+const RECORD_ENDPOINT = "";
+function fmEl(id){return document.getElementById(id)}
+function fmV(id){const e=fmEl(id);return e?e.value.trim():""}
+function fmRadio(name){const e=document.querySelector('input[name="'+name+'"]:checked');return e?e.value:""}
+function fmChecked(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(e=>e.value)}
+function fmOpen(key){fmEl("fmGrid").style.display="none";$$(".fm-panel").forEach(p=>p.style.display="none");const p=fmEl("fm-panel-"+key);if(p)p.style.display="block";window.scrollTo({top:0,behavior:"smooth"})}
+function fmBack(){$$(".fm-panel").forEach(p=>p.style.display="none");fmEl("fmGrid").style.display="grid";window.scrollTo({top:0,behavior:"smooth"})}
+function fmSaveRecord(key,values,statusId){
+  const st=fmEl(statusId);
+  if(RECORD_ENDPOINT){
+    try{fetch(RECORD_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({form:key,values:values})})}catch(e){}
+    if(st)st.textContent="Record saved to the Form Records sheet.";
+  }else if(st){st.textContent="Filled form ready. (Record saving is not connected yet.)"}
+}
+function fmDoPrint(html){fmEl("printArea").innerHTML=html;window.print()}
+function fmHead(code,title){return `<div class="fm-doc"><div class="fm-code">${esc(code)}</div><div class="fm-school">Hong Kong Baptist University Affiliated School<br>Wong Kam Fai Secondary and Primary School</div><h2>${esc(title)}</h2>`}
+function fmTR(label,value){return `<tr><th>${label}</th><td>${esc(value)||"&nbsp;"}</td></tr>`}
+function fmSigRow(){const cell=`<td>Signature: ____________________<br><br>Date: ____________________</td>`;return `<table class="fm-sig"><tr><th>Applicant</th><th>Subject Coordinator / HSD</th><th>Vice Principal</th><th>Approver</th></tr><tr>${cell}${cell}${cell}${cell}</tr></table>`}
+
+/* ----- Leave Application (HR/F027T) ----- */
+function fmDownloadLeave(){
+  const name=fmV("fmLvName"),staff=fmV("fmLvStaffNo"),school=fmRadio("fmLvSchool");
+  const from=fmV("fmLvFromDate")+(fmV("fmLvFromTime")?" "+fmV("fmLvFromTime"):"");
+  const to=fmV("fmLvToDate")+(fmV("fmLvToTime")?" "+fmV("fmLvToTime"):"");
+  const days=fmV("fmLvDays"),hours=fmV("fmLvHours"),type=fmRadio("fmLvType"),remarks=fmV("fmLvRemarks");
+  let swRows="";
+  for(let i=1;i<=4;i++){
+    const g=s=>fmV("fmLvSw"+i+s);
+    const vals=[g("OD"),g("OP"),g("OC"),g("OS"),g("ND"),g("NP"),g("NC"),g("NS"),g("NT")];
+    if(vals.some(v=>v))swRows+=`<tr>${vals.map(v=>`<td>${esc(v)||"&nbsp;"}</td>`).join("")}</tr>`;
+  }
+  if(!swRows)swRows=`<tr>${"<td>&nbsp;</td>".repeat(9)}</tr>`;
+  const html=fmHead("HR/F027T","Leave Application Form (Teaching Staff)")
+    +`<table class="fm-lay">${fmTR("School",school)}${fmTR("Name of Applicant",name)}${fmTR("Staff No.",staff)}${fmTR("Leave From",from)}${fmTR("Leave To",to)}${fmTR("Total Days",days)}${fmTR("Total Hours",hours)}${fmTR("Type of Leave",type)}${fmTR("Remarks",remarks)}</table>`
+    +`<h3>Lesson Swap Arrangement</h3><table><tr><th colspan="4">Original Lesson</th><th colspan="5">New Arrangement</th></tr><tr><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Date</th><th>Period</th><th>Class</th><th>Subject</th><th>Teacher</th></tr>${swRows}</table>`
+    +`<p><b>Notes:</b><br>1. Prior approval must be obtained from the Respective Division Head before taking leave except urgent/sick leave.<br>2. No Pay Leave will only be considered and may be granted when insufficient accumulated paid sick/casual leave to be deducted.<br>3. Leave taken over 2.5 hours/6 hours is considered as half day leave/one day leave.</p>`
+    +fmSigRow()+`</div>`;
+  fmSaveRecord("leave",[name,staff,school,from,to,days,hours,type,remarks],"fm-status-leave");
+  fmDoPrint(html);
+}
+
+/* ----- Request for Messengerial Service (CM-02) ----- */
+function fmDownloadMessenger(){
+  const date=fmV("fmMsDate"),name=fmV("fmMsName"),dept=fmV("fmMsDept"),ext=fmV("fmMsExt"),mobile=fmV("fmMsMobile");
+  const service=fmRadio("fmMsService");
+  let item=fmV("fmMsItem");const other=fmV("fmMsItemOther");if(other)item=(item?item+": ":"")+other;
+  const qty=fmV("fmMsQty"),weight=fmV("fmMsWeight");
+  const attach=fmChecked("fmMsAttach");const amount=fmV("fmMsAmount");
+  const attachStr=attach.map(a=>a==="Cash/Cheque"&&amount?a+" (HK$"+amount+")":a).join("; ");
+  const org=fmV("fmMsOrg"),addr=fmV("fmMsAddr");
+  const contact=fmRadio("fmMsTitle")+" "+fmV("fmMsContactName");
+  const tel=fmV("fmMsTel"),hours=fmV("fmMsHours");
+  const completeBy=fmV("fmMsByDate")+(fmRadio("fmMsByAmpm")?" "+fmRadio("fmMsByAmpm"):"");
+  const remarks=fmV("fmMsRemarks");
+  const html=fmHead("CM-02","Request for Messengerial Service 申請校工服務表格")
+    +`<table class="fm-lay">${fmTR("Date 日期",date)}${fmTR("Applicant Name 申請人姓名",name)}${fmTR("Dept / Team / Subject 部門/組別/科目",dept)}${fmTR("Ext 內線",ext)}${fmTR("Mobile 手提電話",mobile)}${fmTR("Service 服務",service)}${fmTR("Item Type 物品類別",item)}${fmTR("Qty 數量",qty)}${fmTR("Estimated weight & size 估計重量及體積",weight)}${fmTR("Attachments 附件",attachStr)}${fmTR("Organisation 機構",org)}${fmTR("Address 地址",addr)}${fmTR("Contact Person 聯絡人",contact)}${fmTR("Tel 電話",tel)}${fmTR("Office Hours 辦公時間",hours)}${fmTR("Complete By 完成日期",completeBy)}${fmTR("Remarks 備註",remarks)}</table>`
+    +fmSigRow()+`</div>`;
+  fmSaveRecord("messenger",[date,name,dept,ext,mobile,service,item,qty,weight,attachStr,org,addr,contact,tel,hours,completeBy,remarks],"fm-status-messenger");
+  fmDoPrint(html);
+}
+
+/* ----- Application for Student Outings (OLE-07) ----- */
+function fmOuStudents(){
+  return [...document.querySelectorAll("#fmOuStuBody tr")].map(tr=>({
+    cls:tr.querySelector(".fmOuSCls").value.trim(),
+    no:tr.querySelector(".fmOuSNo").value.trim(),
+    name:tr.querySelector(".fmOuSName").value.trim(),
+    gender:tr.querySelector(".fmOuSG").value.trim(),
+    contact:tr.querySelector(".fmOuSCt").value.trim()
+  })).filter(s=>s.name||s.cls||s.no);
+}
+function fmDownloadOutings(){
+  const nature=fmV("fmOuNature")||fmRadio("fmOuNature"),func=fmV("fmOuFunc"),date=fmV("fmOuDate"),time=fmV("fmOuTime"),venue=fmV("fmOuVenue");
+  const trans=fmRadio("fmOuTrans");
+  let transSum=trans;
+  if(trans==="Arranged by school")transSum+=" — "+fmRadio("fmOuTrip")+"; Arrival time to school: "+fmV("fmOuArr")+"; Departure time from venue: "+fmV("fmOuDep");
+  const tm=fmV("fmOuTM"),tf=fmV("fmOuTF"),tt=fmV("fmOuTT"),sm=fmV("fmOuSM"),sf=fmV("fmOuSF"),st=fmV("fmOuST");
+  const partSum=`Teachers: ${tt} (M ${tm} / F ${tf}); Students: ${st} (M ${sm} / F ${sf})`;
+  const age=fmV("fmOuAge"),cost=fmV("fmOuCost");
+  const expItems=fmV("fmOuExpItems"),expTotal=fmV("fmOuExpTotal");
+  const expSum=(expItems?expItems.split(/\r?\n/).filter(x=>x.trim()).join("; "):"")+(expTotal?" | Total: "+expTotal:"");
+  const assist=fmV("fmOuAssist"),tic=fmV("fmOuTic");
+  const students=fmOuStudents();
+  const expHtml=esc(expItems).replace(/\n/g,"<br>")+(expTotal?`<br><b>Total: ${esc(expTotal)}</b>`:"");
+  let html=fmHead("OLE-07","Application for Student Outings 學生外出活動申請")
+    +`<table class="fm-lay">${fmTR("Nature 性質",nature)}${fmTR("Function Name 活動名稱",func)}${fmTR("Date 日期",date)}${fmTR("Time 時間",time)}${fmTR("Venue 地點",venue)}${fmTR("Transport 交通安排",transSum)}${fmTR("Participants 參加人數",partSum)}${fmTR("Age range 年齡",age)}${fmTR("Cost per participant 每位參加者費用",cost)}<tr><th>Projected expenditure 預計支出</th><td>${expHtml||"&nbsp;"}</td></tr>${fmTR("Assisting teachers 協助老師",assist)}${fmTR("Teacher-in-charge 負責老師",tic)}</table>`
+    +fmSigRow();
+  const stuRows=students.length?students.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.cls)}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${esc(s.gender)}</td><td>${esc(s.contact)}</td></tr>`).join(""):`<tr><td colspan="6">&nbsp;</td></tr>`;
+  html+=`<div class="fm-pagebreak"></div><div class="fm-school">Hong Kong Baptist University Affiliated School<br>Wong Kam Fai Secondary and Primary School</div><h2>Student List 學生名單 — ${esc(func)}</h2>`
+    +`<table><tr><th>No.</th><th>Class</th><th>Class No.</th><th>Student Name</th><th>Gender</th><th>Parent Emergency Contact 家長緊急聯絡</th></tr>${stuRows}</table></div>`;
+  fmSaveRecord("outings",[nature,func,date,time,venue,transSum,partSum,expSum,assist,tic,students.map(s=>`${s.cls}/${s.no}/${s.name}`).join("; ")],"fm-status-outings");
+  fmDoPrint(html);
+}
+function fmOuRenumber(){$$("#fmOuStuBody .fmOuNum").forEach((c,i)=>c.textContent=i+1)}
+function fmOuAddRow(cls,no,name,gender,contact){
+  const tb=fmEl("fmOuStuBody");if(!tb)return;
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td class="fmOuNum"></td><td><input type="text" class="fmOuSCls" value="${esc(cls||"")}"></td><td><input type="text" class="fmOuSNo" value="${esc(no||"")}"></td><td><input type="text" class="fmOuSName" value="${esc(name||"")}"></td><td><select class="fmOuSG"><option value=""></option><option value="M"${gender==="M"?" selected":""}>M</option><option value="F"${gender==="F"?" selected":""}>F</option></select></td><td><input type="text" class="fmOuSCt" value="${esc(contact||"")}"></td><td><button type="button" class="btn ghost" onclick="fmDelRow(this)">✕</button></td>`;
+  tb.appendChild(tr);fmOuRenumber();
+}
+function fmDelRow(btn){const tr=btn.closest("tr");if(tr)tr.remove();fmOuRenumber()}
+
+/* ----- Request for Data Amendment ----- */
+function fmDownloadAmendment(){
+  const date=fmV("fmAmDate"),teacher=fmV("fmAmTeacher"),term=fmRadio("fmAmTerm"),type=fmRadio("fmAmType");
+  const subject=fmV("fmAmSubject"),classes=fmV("fmAmClasses"),assess=fmRadio("fmAmAssess");
+  const aaItems=fmChecked("fmAmAaItems"),aaAttach=fmV("fmAmAaAttach");
+  const stuName=fmV("fmAmStuName"),stuClass=fmV("fmAmStuClass"),stuNo=fmV("fmAmStuNo");
+  const sdItems=fmChecked("fmAmSdItems"),sdAttach=fmV("fmAmSdAttach");
+  const details=[1,2,3,4].map(i=>fmV("fmAmDetail"+i));
+  const reasons=fmV("fmAmReasons");
+  const subjStu=type==="AA"?`Subject: ${subject}; Classes: ${classes}; Assessment: ${assess}`:`Student: ${stuName} (${stuClass} ${stuNo})`;
+  const itemsSum=[...aaItems,...sdItems].join(", ");
+  const detailsSum=details.filter(Boolean).join("; ");
+  const detailRows=details.map((d,i)=>`<tr><th>Detail ${i+1}</th><td>${esc(d)||"&nbsp;"}</td></tr>`).join("");
+  const html=fmHead("","Request for Data Amendment (Student's Report Card)")
+    +`<table class="fm-lay">${fmTR("Submission Date",date)}${fmTR("Teacher Involved",teacher)}${fmTR("Term",term)}${fmTR("Data Type",type)}</table>`
+    +`<h3>Section A — Assessment Data (AA)</h3><table class="fm-lay">${fmTR("Subject concerned",subject)}${fmTR("Classes / groups concerned",classes)}${fmTR("Assessment Type",assess)}${fmTR("Amendment items",aaItems.join(", "))}${fmTR("Attachments",aaAttach)}</table>`
+    +`<h3>Section B — Student Data / OLE (SD / OLE)</h3><table class="fm-lay">${fmTR("Student",`${stuName} (${stuClass} ${stuNo})`)}${fmTR("Amendment items",sdItems.map((x,i)=>x).join(", "))}${fmTR("Attachments",sdAttach)}</table>`
+    +`<h3>Details of amendment</h3><table class="fm-lay">${detailRows}${fmTR("Reasons of amendment",reasons)}</table>`
+    +fmSigRow()+`</div>`;
+  fmSaveRecord("amendment",[date,teacher,term,type,subjStu,itemsSum,detailsSum,reasons],"fm-status-amendment");
+  fmDoPrint(html);
+}
+
+/* ----- Interview Notice (STD-37E) ----- */
+function fmInAddRow(cls,no,name){
+  const tb=fmEl("fmInStuBody");if(!tb)return;
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input type="text" class="fmInCls" value="${esc(cls||"")}"></td><td><input type="text" class="fmInNo" value="${esc(no||"")}"></td><td><input type="text" class="fmInName" value="${esc(name||"")}"></td><td><button type="button" class="btn ghost" onclick="fmDelRow(this)">✕</button></td>`;
+  tb.appendChild(tr);
+}
+function fmInPasteAdd(){
+  const txt=fmV("fmInPaste");if(!txt)return;
+  txt.split(/\r?\n/).forEach(line=>{
+    if(!line.trim())return;
+    const parts=line.split(/\t|,/).map(x=>x.trim());
+    if(parts.length>=3)fmInAddRow(parts[0],parts[1],parts.slice(2).join(" "));
+    else if(parts.length===2)fmInAddRow(parts[0],"",parts[1]);
+    else fmInAddRow("","",parts[0]);
+  });
+  fmEl("fmInPaste").value="";
+}
+function fmInStudents(){
+  return [...document.querySelectorAll("#fmInStuBody tr")].map(tr=>({
+    cls:tr.querySelector(".fmInCls").value.trim(),
+    no:tr.querySelector(".fmInNo").value.trim(),
+    name:tr.querySelector(".fmInName").value.trim()
+  })).filter(s=>s.name||s.cls||s.no);
+}
+function fmNotice(s,teacher,regarding,date,week,time,venue){
+  return `<div class="fm-notice"><div class="fm-ncode">STD-37E</div><div class="fm-nschool">Hong Kong Baptist University Affiliated School<br>Wong Kam Fai Secondary and Primary School</div><div class="fm-ntitle">Interview Notice</div><p>To: <b>${esc(s.name)}</b> of class <b>${esc(s.cls)}</b> (${esc(s.no)})</p><p>Please go to <b>${esc(venue)}</b> on <b>${esc(date)}</b> (${esc(week)}), at <b>${esc(time)}</b> to see <b>${esc(teacher)}</b>, regarding <b>${esc(regarding)}</b></p><p>Thank you for your attention.</p><p>Regards,<br>${esc(teacher)}</p></div>`;
+}
+function fmGenInterview(){
+  const teacher=fmV("fmInTeacher")||"Mr. Law Chi Wang",regarding=fmV("fmInRegarding"),time=fmV("fmInTime"),venue=fmV("fmInVenue"),week=fmV("fmInWeek");
+  let dateDisp="";const dv=fmV("fmInDate");
+  if(dv){const d=new Date(dv+"T00:00:00");if(!isNaN(d))dateDisp=d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2)}
+  const students=fmInStudents();
+  let pages="";
+  if(students.length){
+    for(let i=0;i<students.length;i+=4)pages+=`<div class="fm-notice-page">${students.slice(i,i+4).map(s=>fmNotice(s,teacher,regarding,dateDisp,week,time,venue)).join("")}</div>`;
+  }else{
+    pages=`<div class="fm-notice-page">${fmNotice({cls:"",no:"",name:""},teacher,regarding,dateDisp,week,time,venue)}</div>`;
+  }
+  fmSaveRecord("interview",[teacher,regarding,dateDisp,week,time,venue,String(students.length),students.map(s=>`${s.cls} / ${s.no} / ${s.name}`).join("; ")],"fm-status-interview");
+  fmDoPrint(pages);
+}
+
+/* ----- Forms init ----- */
+(function fmInit(){
+  const tb=fmEl("fmLvSwBody");
+  if(tb){
+    let h="";
+    for(let i=1;i<=4;i++){
+      h+=`<tr><td><input type="date" id="fmLvSw${i}OD"></td><td><input type="text" id="fmLvSw${i}OP"></td><td><input type="text" id="fmLvSw${i}OC"></td><td><input type="text" id="fmLvSw${i}OS"></td><td><input type="date" id="fmLvSw${i}ND"></td><td><input type="text" id="fmLvSw${i}NP"></td><td><input type="text" id="fmLvSw${i}NC"></td><td><input type="text" id="fmLvSw${i}NS"></td><td><input type="text" id="fmLvSw${i}NT"></td></tr>`;
+    }
+    tb.innerHTML=h;
+  }
+  fmInAddRow();fmInAddRow();fmInAddRow();
+  for(let k=0;k<5;k++)fmOuAddRow();
+  const dateEl=fmEl("fmInDate");
+  if(dateEl)dateEl.addEventListener("change",()=>{
+    const dv=fmV("fmInDate");if(!dv)return;
+    const d=new Date(dv+"T00:00:00");if(isNaN(d))return;
+    fmEl("fmInWeek").value=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];
+  });
+})();
+</script>
+
 </body>
 </html>
