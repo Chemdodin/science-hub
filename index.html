@@ -426,7 +426,7 @@ function match(q,...vals){if(!q)return true;const s=q.toLowerCase();return vals.
 function renderToday(){
   const now=new Date();const todayStr=now.toISOString().slice(0,10);
   $("#greeting").textContent=(now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening")+", "+(localStorage.getItem("hub_name")||"");
-  $("#todayLine").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"year"});
+  $("#todayLine").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const closing=DATA.pd.filter(p=>{const n=daysLeft(p.close);return n!==null&&n>=0&&n<=7}).length;
   $("#closingPill").textContent=closing+" closing soon";
   const cards=[];
