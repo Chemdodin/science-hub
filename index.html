@@ -739,6 +739,31 @@ function fmAddInputs(key,spec,pno,wrap,pw,ph){
   });
   fmPaintTicks(key);
 }
+const fmTickMetricsCache={};
+function fmTickShift(mk,px){
+  /* Centre the overlay tick by its INK, not its em box: flex centring
+     centres the line/advance box, but fonts place the check glyph
+     off-centre inside it (it can sit high/right). Measure the real glyph
+     once per font via canvas and translate the mark to compensate. */
+  try{
+    const fam=getComputedStyle(mk).fontFamily||"sans-serif";
+    let m=fmTickMetricsCache[fam];
+    if(m===undefined){
+      m=null;
+      const R=200, ctx=document.createElement("canvas").getContext("2d");
+      ctx.font="700 "+R+"px "+fam;
+      const tm=ctx.measureText("\u2713");
+      if(tm.actualBoundingBoxLeft!==undefined&&tm.fontBoundingBoxAscent!==undefined){
+        const inkCx=(tm.actualBoundingBoxLeft+tm.actualBoundingBoxRight)/2,
+          baseTop=(R-(tm.fontBoundingBoxAscent+tm.fontBoundingBoxDescent))/2+tm.fontBoundingBoxAscent,
+          inkCy=baseTop-(tm.actualBoundingBoxAscent-tm.actualBoundingBoxDescent)/2;
+        m={dx:(tm.width/2-inkCx)/R, dy:0.5-inkCy/R};
+      }
+      fmTickMetricsCache[fam]=m;
+    }
+    if(m)mk.style.transform="translate("+(m.dx*px)+"px,"+(m.dy*px)+"px)";
+  }catch(e){/* leave the mark uncorrected */}
+}
 function fmFitFonts(){
   $$(".fm-inp").forEach(el=>{
     const wrap=el.closest(".pdf-page"); if(!wrap)return;
@@ -747,7 +772,7 @@ function fmFitFonts(){
   $$(".fm-tick").forEach(z=>{
     const wrap=z.closest(".pdf-page"); if(!wrap)return;
     const mk=z.querySelector(".fm-tick-mark");
-    if(mk)mk.style.fontSize=(wrap.clientWidth*parseFloat(z.dataset.size)*1.02/parseFloat(z.dataset.pagew))+"px";
+    if(mk){const px=wrap.clientWidth*parseFloat(z.dataset.size)*1.02/parseFloat(z.dataset.pagew); mk.style.fontSize=px+"px"; fmTickShift(mk,px);}
   });
   $$(".fm-sig").forEach(z=>{
     const wrap=z.closest(".pdf-page"); if(!wrap)return;
@@ -797,11 +822,35 @@ function fmCover(page,pageH,c){
 function fmLine(page,pageH,L){
   page.drawLine({start:{x:L[0],y:pageH-L[1]},end:{x:L[2],y:pageH-L[1]},thickness:0.7,color:PDFLib.rgb(0.15,0.15,0.15)});
 }
+function fmTickImage(size){
+  /* Render the tick and measure its actual INK bounds, so the tick is
+     centred by the glyph itself, not by the text image's box (fonts place
+     the check glyph off-centre inside its em/image box). */
+  const S=4, cv=document.createElement("canvas");
+  let ctx=cv.getContext("2d");
+  const font="700 "+(size*S)+"px sans-serif";
+  ctx.font=font;
+  cv.width=Math.ceil(ctx.measureText("\u2713").width)+8;
+  cv.height=Math.ceil(size*S*1.5);
+  ctx=cv.getContext("2d");
+  ctx.font=font; ctx.fillStyle=FM_INK; ctx.textBaseline="alphabetic";
+  ctx.fillText("\u2713",4,size*S*1.12);
+  let minX=cv.width,minY=cv.height,maxX=-1,maxY=-1;
+  try{
+    const d=ctx.getImageData(0,0,cv.width,cv.height).data;
+    for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+      if(d[(y*cv.width+x)*4+3]>10){if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;}
+    }
+  }catch(e){}
+  if(maxX<0){minX=0;minY=0;maxX=cv.width-1;maxY=cv.height-1;}
+  const inkCx=(minX+maxX+1)/2/S, inkCy=(minY+maxY+1)/2/S;
+  return new Promise(res=>cv.toBlob(async b=>{res({buf:await b.arrayBuffer(),wPt:cv.width/S,hPt:cv.height/S,inkCx:inkCx,inkCy:inkCy})},"image/png"));
+}
 async function fmDrawTick(doc,page,pageH,box){
-  const img=await fmTextImage("\u2713",(box[3]-box[1])*1.05,true);
+  const img=await fmTickImage((box[3]-box[1])*1.05);
   const png=await doc.embedPng(img.buf);
   const cx=(box[0]+box[2])/2, cy=(box[1]+box[3])/2;
-  page.drawImage(png,{x:cx-img.wPt/2,y:pageH-cy-img.hPt/2,width:img.wPt,height:img.hPt});
+  page.drawImage(png,{x:cx-img.inkCx,y:pageH-(cy-img.inkCy)-img.hPt,width:img.wPt,height:img.hPt});
 }
 async function fmFillDoc(key,vals,tickSel){
   const spec=FIELD_MAP[key];
