@@ -852,16 +852,91 @@ async function fmDrawTick(doc,page,pageH,box){
   const cx=(box[0]+box[2])/2, cy=(box[1]+box[3])/2;
   page.drawImage(png,{x:cx-img.inkCx,y:pageH-(cy-img.inkCy)-img.hPt,width:img.wPt,height:img.hPt});
 }
+/* ----- AcroForm originals (v5) -----
+   messenger.pdf, outings.pdf and amendment.pdf are AcroForms: each empty
+   checkbox widget paints an opaque empty-box appearance over the page
+   content inside its rect, so a tick drawn on the content stream stays
+   hidden in any normal viewer. Where every checkable widget maps cleanly
+   onto the field map (each field's widgets all land on one tick's boxes),
+   set the real field states instead - check()/select() for chosen boxes,
+   uncheck()/clear() for the rest - and skip drawing those ticks.
+   Returns the set of tick objects handled this way, or null when the
+   mapping does not fully resolve; the caller then flattens the form,
+   baking the widget appearances into the content, so drawn ticks show. */
+function fmFormTicks(doc,spec,tickSel){
+  try{
+    const form=doc.getForm();
+    const pages=doc.getPages();
+    const H=p=>pages[p].getSize().height;
+    const dictPage=new Map();
+    pages.forEach((page,pi)=>{
+      const annots=page.node.Annots();
+      if(annots)for(let i=0;i<annots.size();i++){const d=doc.context.lookup(annots.get(i)); if(d)dictPage.set(d,pi);}
+    });
+    const checkables=[];
+    for(const f of form.getFields()){
+      const isCB=f instanceof PDFLib.PDFCheckBox, isRG=f instanceof PDFLib.PDFRadioGroup;
+      if(!isCB&&!isRG)continue;
+      const ws=[];
+      for(const w of f.acroField.getWidgets()){
+        const pi=dictPage.get(w.dict);
+        if(pi===undefined)return null;
+        const r=w.getRectangle();
+        ws.push({p:pi,cx:r.x+r.width/2,cy:H(pi)-(r.y+r.height/2)});
+      }
+      if(!ws.length)return null;
+      if(isRG&&f.getOptions().length!==1)return null;
+      checkables.push({f:f,radio:isRG,ws:ws});
+    }
+    if(!checkables.length)return null;
+    const tickFields=spec.ticks.map(()=>[]);
+    for(const c of checkables){
+      const hits=new Set();
+      for(const w of c.ws){
+        let best=-1,bd=25;
+        spec.ticks.forEach((t,ti)=>{
+          if(t.p!==w.p)return;
+          const boxes=[t.box].concat(t.alsoBoxes||[]);
+          for(const b of boxes){
+            const dx=(b[0]+b[2])/2-w.cx, dy=(b[1]+b[3])/2-w.cy, d=dx*dx+dy*dy;
+            if(d<bd){bd=d;best=ti;}
+          }
+        });
+        if(best<0)return null;
+        hits.add(best);
+      }
+      if(hits.size!==1)return null;
+      tickFields[[...hits][0]].push(c);
+    }
+    const handled=new Set();
+    spec.ticks.forEach((t,ti)=>{ if(tickFields[ti].length)handled.add(t); });
+    if(!handled.size)return null;
+    spec.ticks.forEach((t,ti)=>{
+      if(!handled.has(t))return;
+      const sel=(tickSel[t.g]||[]).includes(t.v);
+      for(const c of tickFields[ti]){
+        if(c.radio){ if(sel)c.f.select(c.f.getOptions()[0]); else c.f.clear(); }
+        else if(sel)c.f.check(); else c.f.uncheck();
+      }
+    });
+    return handled;
+  }catch(e){ return null; }
+}
 async function fmFillDoc(key,vals,tickSel){
   const spec=FIELD_MAP[key];
   const bytes=await fmFetchBytes(key);
   const doc=await PDFLib.PDFDocument.load(bytes.slice());
   const pages=doc.getPages();
   const H=p=>pages[p].getSize().height;
+  /* v5: on AcroForm originals the checkbox widgets would cover drawn ticks;
+     set the real field states where they map cleanly, else flatten first. */
+  const fmHandled=fmFormTicks(doc,spec,tickSel);
+  if(!fmHandled){ try{ const frm=doc.getForm(); if(frm.getFields().length)frm.flatten(); }catch(e){} }
   for(const f of spec.fields){
     if(f.cover){fmCover(pages[f.p],H(f.p),f.cover); if(f.line)fmLine(pages[f.p],H(f.p),f.line);}
   }
   for(const t of spec.ticks){
+    if(fmHandled&&fmHandled.has(t))continue;
     if(t.preTicked&&t.untick&&!(tickSel[t.g]||[]).includes(t.v)){
       fmCover(pages[t.p],H(t.p),t.untick.cover);
       if(t.untick.redrawBox){const b=t.untick.redrawBox;
@@ -892,6 +967,7 @@ async function fmFillDoc(key,vals,tickSel){
     }
   }
   for(const t of spec.ticks){
+    if(fmHandled&&fmHandled.has(t))continue;
     if(!(tickSel[t.g]||[]).includes(t.v))continue;
     if(t.preTicked)continue;
     await fmDrawTick(doc,pages[t.p],H(t.p),t.box);
