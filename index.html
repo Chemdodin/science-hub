@@ -73,8 +73,6 @@ input[type=text],input[type=date],select{padding:10px 12px;border:1px solid var(
 .fm-panel input[type=number],.fm-panel input[type=tel],.fm-panel textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;font-family:inherit}
 .fm-row{display:flex;gap:10px;flex-wrap:wrap}
 .fm-row>div{flex:1;min-width:150px}
-.fm-radio label{font-weight:400;margin-right:14px;font-size:14px;line-height:2}
-.fm-check label{display:block;font-weight:400;font-size:14px;line-height:1.9}
 .fm-ptable{width:100%;border-collapse:collapse;margin:6px 0}
 .fm-ptable th,.fm-ptable td{padding:3px;font-size:12px;text-align:left}
 .fm-ptable input,.fm-ptable select{width:100%;padding:7px 8px;font-size:13px}
@@ -87,6 +85,23 @@ input[type=text],input[type=date],select{padding:10px 12px;border:1px solid var(
 .fm-panel .pdf-page .fm-inp:hover{border-bottom-color:#b9c4ff}
 .fm-panel .pdf-page .fm-inp:focus{border-bottom-color:#4353ff;background:rgba(90,110,255,.07)}
 .fm-panel .pdf-page textarea.fm-inp{resize:none;line-height:1.3;overflow:hidden}
+.fm-panel .pdf-page .fm-tick{position:absolute;z-index:3;cursor:pointer;border-radius:2px}
+.fm-panel .pdf-page .fm-tick:hover{box-shadow:inset 0 0 0 2px rgba(67,83,255,.6);background:rgba(90,110,255,.12)}
+.fm-panel .pdf-page .fm-tick .fm-tick-mark{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#1a1a9e;font-weight:700;line-height:1;pointer-events:none}
+.fm-panel .pdf-page .fm-tick.on .fm-tick-mark{display:flex}
+.fm-panel .pdf-page .fm-tick.pre-off{background:#fff;box-shadow:inset 0 0 0 1.5px #333}
+.fm-panel .pdf-page .fm-tick.pre-on .fm-tick-mark{display:none}
+.fm-panel .pdf-page .fm-sig{position:absolute;z-index:3;cursor:pointer;border-radius:2px}
+.fm-panel .pdf-page .fm-sig:hover{box-shadow:inset 0 0 0 2px rgba(67,83,255,.6);background:rgba(90,110,255,.08)}
+.fm-panel .pdf-page .fm-sig .fm-sig-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(26,26,158,.45);pointer-events:none;white-space:nowrap}
+.fm-panel .pdf-page .fm-sig.signed .fm-sig-hint{display:none}
+.fm-panel .pdf-page .fm-sig .fm-sig-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;pointer-events:none}
+.fm-panel .pdf-page .fm-sig.signed .fm-sig-img{display:block}
+.fm-sig-modal{position:fixed;inset:0;background:rgba(20,20,40,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.fm-sig-box{background:#fff;border-radius:14px;padding:18px;max-width:700px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+.fm-sig-box h3{margin:0 0 10px}
+#fmSigPad{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair;background-image:linear-gradient(to bottom,transparent calc(100% - 37px),#dfe4ff calc(100% - 37px),#dfe4ff calc(100% - 36px),transparent calc(100% - 36px))}
+.fm-sig-btns{display:flex;gap:8px;align-items:center;margin-top:12px}
 footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 @media(max-width:720px){
 .days.week{grid-template-columns:1fr}.days.week .day{min-height:auto}
@@ -162,7 +177,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 </section>
 <section class="view" id="view-forms">
 <h3 style="margin:4px 0">Forms</h3>
-<p class="hint">Fill in a form directly on the original PDF below, then download the filled PDF to send for approval. A record is saved automatically when you download.</p>
 <div class="grid" id="fmGrid">
 <div class="card"><span class="tag teal">HR/F027T</span><h3>Leave Application (Teaching Staff)</h3><p>Apply for leave and record lesson swap arrangements.</p><button class="btn" onclick="fmOpen('leave')">Open form &rarr;</button></div>
 <div class="card"><span class="tag teal">CM-02</span><h3>Request for Messengerial Service</h3><p>Ask the school messengers to deliver or collect items. &#26657;&#24037;&#26381;&#21209;&#30003;&#35531;&#12290;</p><button class="btn" onclick="fmOpen('messenger')">Open form &rarr;</button></div>
@@ -174,20 +188,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="fm-panel" id="fm-panel-leave" style="display:none">
 <button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
 <h3>Leave Application (Teaching Staff) &mdash; HR/F027T</h3>
-<p class="hint">Type straight onto the form. Tick-box choices:</p>
-<div class="fm-field"><span class="fm-lab">School</span><div class="fm-radio">
-<label><input type="radio" name="tk-leave-school" value="Primary"> Primary School</label>
-<label><input type="radio" name="tk-leave-school" value="Secondary" checked> Secondary School</label></div></div>
-<div class="fm-field"><span class="fm-lab">Leave Type</span><div class="fm-radio">
-<label><input type="radio" name="tk-leave-type" value="Sick"> Sick</label>
-<label><input type="radio" name="tk-leave-type" value="Marriage"> Marriage</label>
-<label><input type="radio" name="tk-leave-type" value="Maternity"> Maternity</label>
-<label><input type="radio" name="tk-leave-type" value="Jury Duty"> Jury Duty</label>
-<label><input type="radio" name="tk-leave-type" value="Compassionate"> Compassionate</label>
-<label><input type="radio" name="tk-leave-type" value="Official"> Official</label>
-<label><input type="radio" name="tk-leave-type" value="Casual"> Casual</label>
-<label><input type="radio" name="tk-leave-type" value="Paternity"> Paternity</label>
-<label><input type="radio" name="tk-leave-type" value="No Pay"> No Pay</label></div></div>
 <div class="pdf-pages" id="fmPrev-leave"></div>
 <button class="btn" onclick="fmDownloadLeave()">Download filled PDF</button>
 <p class="hint fm-status" id="fm-status-leave"></p>
@@ -196,29 +196,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="fm-panel" id="fm-panel-messenger" style="display:none">
 <button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
 <h3>Request for Messengerial Service &#30003;&#35531;&#26657;&#24037;&#26381;&#21209; &mdash; CM-02</h3>
-<p class="hint">Type straight onto the form. Tick-box choices:</p>
-<div class="fm-field"><span class="fm-lab">Section</span><div class="fm-radio">
-<label><input type="radio" name="tk-messenger-section" value="SS"> SS</label>
-<label><input type="radio" name="tk-messenger-section" value="PS"> PS</label>
-<label><input type="radio" name="tk-messenger-section" value="AS"> AS</label></div></div>
-<div class="fm-field"><span class="fm-lab">Service &#26381;&#21209;</span><div class="fm-radio">
-<label><input type="radio" name="tk-messenger-service" value="Delivery" checked> Delivery &#36865;&#20214;</label>
-<label><input type="radio" name="tk-messenger-service" value="Collection"> Collection &#21462;&#20214;</label></div></div>
-<div class="fm-field"><span class="fm-lab">Item Type &#29289;&#20214;&#39006;&#21029;</span><div class="fm-radio">
-<label><input type="radio" name="tk-messenger-item" value="EDB Materials"> EDB Materials</label>
-<label><input type="radio" name="tk-messenger-item" value="Forms/Application"> Forms/Application</label>
-<label><input type="radio" name="tk-messenger-item" value="Certificate/Prize/Trophy"> Certificate/Prize/Trophy</label>
-<label><input type="radio" name="tk-messenger-item" value="Documents"> Documents</label>
-<label><input type="radio" name="tk-messenger-item" value="Teaching/Learning Kit"> Teaching/Learning Kit</label>
-<label><input type="radio" name="tk-messenger-item" value="Book/Magazine"> Book/Magazine</label>
-<label><input type="radio" name="tk-messenger-item" value="Student Artwork"> Student Artwork</label>
-<label><input type="radio" name="tk-messenger-item" value="Others"> Others &#20854;&#20182;</label></div></div>
-<div class="fm-field"><span class="fm-lab">Attachments &#38468;&#20214;</span><div class="fm-check">
-<label><input type="checkbox" name="tk-messenger-attach" value="Related document"> Attach with related document &#38656;&#24118;&#20633;&#26377;&#38364;&#25991;&#20214;</label>
-<label><input type="checkbox" name="tk-messenger-attach" value="Cash/Cheque"> Attach with Cash / Cheque &#38468;&#29694;&#37329;/&#25903;&#31080; (amount goes on the form)</label></div></div>
-<div class="fm-field"><span class="fm-lab">Contact Person title</span><div class="fm-radio">
-<label><input type="radio" name="tk-messenger-title" value="Mr." checked> Mr.</label>
-<label><input type="radio" name="tk-messenger-title" value="Ms."> Ms.</label></div></div>
 <div class="pdf-pages" id="fmPrev-messenger"></div>
 <button class="btn" onclick="fmDownloadMessenger()">Download filled PDF</button>
 <p class="hint fm-status" id="fm-status-messenger"></p>
@@ -227,16 +204,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="fm-panel" id="fm-panel-outings" style="display:none">
 <button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
 <h3>Application for Student Outings &#23416;&#29983;&#22806;&#20986;&#27963;&#21205;&#30003;&#35531; &mdash; OLE-07</h3>
-<p class="hint">Type straight onto the form (page 2 is the student list &mdash; first 10 rows). Tick-box choices:</p>
-<div class="fm-field"><span class="fm-lab">Nature &#24615;&#36074;</span><div class="fm-radio">
-<label><input type="radio" name="tk-outings-nature" value="Curriculum-related" checked> Curriculum-related &#35506;&#31243;&#30456;&#38364;</label>
-<label><input type="radio" name="tk-outings-nature" value="Others"> Others &#20854;&#20182;</label></div></div>
-<div class="fm-field"><span class="fm-lab">Transportation &#20132;&#36890;&#24037;&#20855;</span><div class="fm-radio">
-<label><input type="radio" name="tk-outings-transport" value="Arranged by school" checked> Arranged by school &#23416;&#26657;&#23433;&#25490;</label>
-<label><input type="radio" name="tk-outings-transport" value="Self-arranged"> Self-arranged &#33258;&#34892;&#23433;&#25490;</label></div></div>
-<div class="fm-field"><span class="fm-lab">If arranged by school</span><div class="fm-radio">
-<label><input type="radio" name="tk-outings-trip" value="Single trip"> Single trip &#21934;&#31243;</label>
-<label><input type="radio" name="tk-outings-trip" value="Round trip" checked> Round trip &#38617;&#31243;</label></div></div>
 <div class="fm-field"><label class="fm-lab" for="fmOuExpTotal">Projected expenditure &mdash; total &#32317;&#38989; (drawn on the form if there is room)</label><input type="text" id="fmOuExpTotal"></div>
 <div class="pdf-pages" id="fmPrev-outings"></div>
 <button class="btn" onclick="fmDownloadOutings()">Download filled PDF</button>
@@ -246,42 +213,6 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="fm-panel" id="fm-panel-amendment" style="display:none">
 <button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
 <h3>Request for Data Amendment (Student's Report Card)</h3>
-<p class="hint">Type straight onto the form. Tick-box choices:</p>
-<div class="fm-row">
-<div class="fm-field"><span class="fm-lab">Term</span><div class="fm-radio">
-<label><input type="radio" name="tk-amendment-term" value="1"> Term 1</label>
-<label><input type="radio" name="tk-amendment-term" value="2"> Term 2</label>
-<label><input type="radio" name="tk-amendment-term" value="P"> Term P</label></div></div>
-<div class="fm-field"><span class="fm-lab">Data Type</span><div class="fm-radio">
-<label><input type="radio" name="tk-amendment-type" value="AA"> AA</label>
-<label><input type="radio" name="tk-amendment-type" value="SD"> SD</label>
-<label><input type="radio" name="tk-amendment-type" value="OLE"> OLE</label></div></div>
-</div>
-<div class="fm-field"><span class="fm-lab">Section A &mdash; Assessment Type</span><div class="fm-radio">
-<label><input type="radio" name="tk-amendment-assess" value="Uniform Test"> Uniform Test</label>
-<label><input type="radio" name="tk-amendment-assess" value="Assessment"> Assessment</label>
-<label><input type="radio" name="tk-amendment-assess" value="PreMock"> Pre-Mock</label>
-<label><input type="radio" name="tk-amendment-assess" value="Mock"> Mock</label>
-<label><input type="radio" name="tk-amendment-assess" value="PBL report"> PBL report</label></div></div>
-<div class="fm-field"><span class="fm-lab">Section A &mdash; Amendment items</span><div class="fm-check">
-<label><input type="checkbox" name="tk-amendment-aaItems" value="Assessment Paper Mark"> Assessment Paper Mark</label>
-<label><input type="checkbox" name="tk-amendment-aaItems" value="Term-end Daily Mark"> Term-end Daily Mark</label>
-<label><input type="checkbox" name="tk-amendment-aaItems" value="Term-end Subject Remarks"> Term-end Subject Remarks</label></div></div>
-<div class="fm-field"><span class="fm-lab">Section A &mdash; Attachments</span><div class="fm-check">
-<label><input type="checkbox" name="tk-amendment-aaAttach" value="Verification list"> Verification list with written amendment(s)</label>
-<label><input type="checkbox" name="tk-amendment-aaAttach" value="Excel/csv file sent to ITA"> Excel/csv file sent to ITA</label>
-<label><input type="checkbox" name="tk-amendment-aaAttach" value="Other"> Other (specify on the form)</label></div></div>
-<div class="fm-field"><span class="fm-lab">Section B &mdash; Amendment items</span><div class="fm-check">
-<label><input type="checkbox" name="tk-amendment-sdItems" value="CT Comment"> 1. CT Comment</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="Conduct and Generic Skills"> 2. Conduct and Generic Skills</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="Class Committee and Subject Representatives List"> 3. Class Committee and Subject Representatives List</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="Award Nomination"> 4. Award Nomination</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="OLE (Clubs & Services)"> 5. OLE (Clubs &amp; Services)</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="OLE Achievements"> 6. OLE Achievements</label>
-<label><input type="checkbox" name="tk-amendment-sdItems" value="Merit or Demerit Record"> 7. Merit or Demerit Record</label></div></div>
-<div class="fm-field"><span class="fm-lab">Section B &mdash; Attachments</span><div class="fm-check">
-<label><input type="checkbox" name="tk-amendment-sdAttach" value="Excel/csv file sent to ITA"> Excel/csv file sent to ITA</label>
-<label><input type="checkbox" name="tk-amendment-sdAttach" value="Other"> Other (specify on the form)</label></div></div>
 <div class="pdf-pages" id="fmPrev-amendment"></div>
 <button class="btn" onclick="fmDownloadAmendment()">Download filled PDF</button>
 <p class="hint fm-status" id="fm-status-amendment"></p>
@@ -293,6 +224,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="fm-row">
 <div class="fm-field"><label class="fm-lab" for="fmInTeacher">Teacher</label><input type="text" id="fmInTeacher" value="Mr. Law Chi Wang"></div>
 <div class="fm-field"><label class="fm-lab" for="fmInRegarding">Regarding</label><input type="text" id="fmInRegarding"></div>
+<div class="fm-field"><label class="fm-lab" for="fmInRegards">Regards from</label><input type="text" id="fmInRegards" value="Mr. Law Chi Wang"></div>
 </div>
 <div class="fm-row">
 <div class="fm-field"><label class="fm-lab" for="fmInDate">Date</label><input type="date" id="fmInDate"></div>
@@ -307,8 +239,19 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <textarea id="fmInPaste" rows="4" placeholder="e.g.&#10;5A&#9;12&#9;Chan Tai Man&#10;5A&#9;13&#9;Lee Siu Ming"></textarea>
 <button type="button" class="btn secondary" onclick="fmInPasteAdd()" style="margin-top:6px">Add pasted rows</button></div>
 <button class="btn" onclick="fmGenInterview()">Generate notices (PDF)</button>
-<p class="hint">Notices are generated on the original STD-37E template, 4 on an A4 page (2 &times; 2), and download as one PDF.</p>
 <p class="hint fm-status" id="fm-status-interview"></p>
+</div>
+<div class="fm-sig-modal" id="fmSigModal" style="display:none">
+<div class="fm-sig-box">
+<h3 id="fmSigTitle">Sign</h3>
+<canvas id="fmSigPad" width="660" height="220"></canvas>
+<div class="fm-sig-btns">
+<button type="button" class="btn ghost" onclick="fmSigClear()">Clear</button>
+<span style="flex:1"></span>
+<button type="button" class="btn ghost" onclick="fmSigCancel()">Cancel</button>
+<button type="button" class="btn" onclick="fmSigDone()">Done</button>
+</div>
+</div>
 </div>
 </section>
 
@@ -620,7 +563,7 @@ function renderQuotes(){
 // Paste the Apps Script Web App URL here to enable saving records to the "Science Hub — Form Records" sheet.
 const RECORD_ENDPOINT = "https://script.google.com/macros/s/AKfycbzStJ1_1WDtWiZErtZ5RkVHRROBg1CzrqG5-lIcoNDx9ZMxXgLBKupLepB2H_G68C1P/exec";
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const FIELD_MAP = {"leave":{"pdf":"forms/leave.pdf","pages":[{"w":595.22,"h":842.0}],"fields":[{"k":"name","p":0,"x":71,"b":103.0,"w":216,"s":11},{"k":"staffNo","p":0,"x":354,"b":103.0,"w":90,"s":11},{"k":"fromD","p":0,"x":84,"b":158.0,"w":31,"s":11},{"k":"fromM","p":0,"x":120,"b":158.0,"w":37,"s":11},{"k":"fromY","p":0,"x":162,"b":158.0,"w":34,"s":11},{"k":"fromT","p":0,"x":201,"b":158.0,"w":32,"s":11},{"k":"toD","p":0,"x":264,"b":158.0,"w":31,"s":11},{"k":"toM","p":0,"x":300,"b":158.0,"w":37,"s":11},{"k":"toY","p":0,"x":342,"b":158.0,"w":34,"s":11},{"k":"toT","p":0,"x":379,"b":158.0,"w":32,"s":11},{"k":"days","p":0,"x":421,"b":157.9,"w":25,"s":11},{"k":"hours","p":0,"x":482,"b":157.9,"w":31,"s":11},{"k":"remarks","p":0,"x":461,"b":236.7,"w":96,"s":11}],"ticks":[{"g":"school","v":"Primary","p":0,"box":[467.2,70.1,476.9,82.2]},{"g":"school","v":"Secondary","p":0,"box":[467.2,88.1,476.9,100.2],"preTicked":true,"untick":{"cover":[466.5,85.0,477.5,101.5],"redrawBox":[467.2,88.1,476.9,100.2]}},{"g":"type","v":"Sick","p":0,"box":[44.9,205.1,54.7,217.2]},{"g":"type","v":"Marriage","p":0,"box":[146.9,205.1,156.7,217.2]},{"g":"type","v":"Maternity","p":0,"box":[236.9,205.1,246.7,217.2]},{"g":"type","v":"Jury Duty","p":0,"box":[334.9,205.1,344.6,217.2]},{"g":"type","v":"Compassionate","p":0,"box":[422.9,205.1,432.7,217.2]},{"g":"type","v":"Official","p":0,"box":[44.9,226.8,54.7,239.0]},{"g":"type","v":"Casual","p":0,"box":[146.9,226.8,156.7,239.0]},{"g":"type","v":"Paternity","p":0,"box":[236.9,226.8,246.7,239.0]},{"g":"type","v":"No Pay","p":0,"box":[334.9,226.8,344.6,239.0]}],"grids":[{"id":"swap","p":0,"size":10,"cols":[[41,56],[101.5,62],[167.5,44],[215.5,68],[287.5,56],[347.5,44],[395.5,44],[443.5,62],[509.5,56]],"rows":[379.1,399.2,417.3],"covers":{"0":[[65.5,368.2,76.5,381.2],[65.5,387.3,76.5,400.3],[65.5,405.3,76.5,418.3]],"4":[[311.5,368.2,322.5,381.2],[311.5,387.3,322.5,400.3],[311.5,405.3,322.5,418.3]]}}]},"messenger":{"pdf":"forms/messenger.pdf","pages":[{"w":612.0,"h":792.0}],"fields":[{"k":"date","p":0,"x":138,"b":154.2,"w":106,"s":10},{"k":"dept","p":0,"x":80,"b":240.4,"w":113,"s":10},{"k":"applicant","p":0,"x":222,"b":206.6,"w":157,"s":10},{"k":"ext","p":0,"x":222,"b":240.4,"w":48,"s":10},{"k":"mobile","p":0,"x":283,"b":240.4,"w":97,"s":10},{"k":"itemOther","p":0,"x":127,"b":407.8,"w":410,"s":10},{"k":"qty","p":0,"x":137,"b":441.9,"w":111,"s":10},{"k":"weight","p":0,"x":387,"b":441.9,"w":151,"s":10},{"k":"amount","p":0,"x":395,"b":487.5,"w":143,"s":10},{"k":"org","p":0,"x":127,"b":550.2,"w":411,"s":10},{"k":"address","p":0,"x":127,"b":574.9,"w":411,"s":10,"multi":{"lines":2,"step":24.8}},{"k":"contact","p":0,"x":186,"b":644.0,"w":75,"s":10},{"k":"tel","p":0,"x":298,"b":644.0,"w":95,"s":10},{"k":"hours","p":0,"x":450,"b":644.0,"w":88,"s":10},{"k":"byDate","p":0,"x":194,"b":690.8,"w":129,"s":10},{"k":"ampm","p":0,"x":337,"b":690.8,"w":67,"s":10},{"k":"remarks","p":0,"x":82,"b":734.0,"w":456,"s":10,"multi":{"lines":2,"step":12.5}}],"ticks":[{"g":"section","v":"SS","p":0,"box":[80.6,177.9,89.0,188.3]},{"g":"section","v":"PS","p":0,"box":[118.1,177.9,126.5,188.3]},{"g":"section","v":"AS","p":0,"box":[155.8,177.9,164.2,188.3]},{"g":"service","v":"Delivery","p":0,"box":[205.1,262.8,216.9,277.4]},{"g":"service","v":"Collection","p":0,"box":[344.3,262.8,356.1,277.4]},{"g":"item","v":"EDB Materials","p":0,"box":[84.5,320.4,92.9,330.8]},{"g":"item","v":"Forms/Application","p":0,"box":[205.6,320.4,214.0,330.8]},{"g":"item","v":"Certificate/Prize/Trophy","p":0,"box":[309.9,320.4,318.3,330.8]},{"g":"item","v":"Documents","p":0,"box":[435.1,320.4,443.5,330.8]},{"g":"item","v":"Teaching/Learning Kit","p":0,"box":[84.5,354.6,92.9,365.0]},{"g":"item","v":"Book/Magazine","p":0,"box":[205.6,354.6,214.0,365.0]},{"g":"item","v":"Student Artwork","p":0,"box":[309.9,354.6,318.3,365.0]},{"g":"item","v":"Others","p":0,"box":[84.5,388.4,92.9,398.9]},{"g":"attach","v":"Related document","p":0,"box":[84.5,468.1,92.9,478.6]},{"g":"attach","v":"Cash/Cheque","p":0,"box":[327.4,468.1,335.8,478.6]}],"grids":[]},"outings":{"pdf":"forms/outings.pdf","pages":[{"w":595.32,"h":841.92},{"w":595.32,"h":841.92}],"fields":[{"k":"function","p":0,"x":247,"b":180.0,"w":298,"s":12},{"k":"date","p":0,"x":247,"b":213.0,"w":298,"s":12},{"k":"time","p":0,"x":247,"b":246.0,"w":298,"s":12},{"k":"venue","p":0,"x":247,"b":279.0,"w":298,"s":12},{"k":"arrival","p":0,"x":347,"b":328.9,"w":74,"s":11,"also":[[316,391.9]]},{"k":"depart","p":0,"x":386,"b":341.8,"w":73,"s":11,"also":[[479,391.9]]},{"k":"tM","p":0,"x":352,"b":409.8,"w":22,"s":12,"a":"c"},{"k":"tF","p":0,"x":393.5,"b":409.8,"w":22,"s":12,"a":"c"},{"k":"tT","p":0,"x":453.5,"b":409.8,"w":34,"s":12,"a":"c"},{"k":"sM","p":0,"x":352,"b":421.8,"w":22,"s":12,"a":"c"},{"k":"sF","p":0,"x":393.5,"b":421.8,"w":22,"s":12,"a":"c"},{"k":"sT","p":0,"x":453.5,"b":421.8,"w":34,"s":12,"a":"c"},{"k":"age","p":0,"x":247,"b":451.0,"w":298,"s":12},{"k":"cost","p":0,"x":247,"b":484.0,"w":298,"s":12},{"k":"expend","p":0,"x":365,"b":505.5,"w":180,"s":11,"multi":{"lines":2,"step":12.0,"xs":[365,332],"ws":[180,213]}},{"k":"assist","p":0,"x":298,"b":538.6,"w":247,"s":11},{"k":"tic","p":0,"x":298,"b":571.8,"w":46,"s":11},{"k":"police","p":0,"x":247,"b":611.0,"w":298,"s":11}],"ticks":[{"g":"nature","v":"Curriculum-related","p":0,"box":[244.8,131.0,260.1,146.3],"preTicked":true,"untick":{"cover":[243.5,129.5,261.5,147.5],"redrawBox":[244.8,131.0,260.1,146.3]}},{"g":"nature","v":"Others","p":0,"box":[394.9,130.9,410.2,146.2]},{"g":"transport","v":"Arranged by school","p":0,"box":[246.1,297.0,259.8,310.7],"alsoBoxes":[[244.2,357.7,257.9,371.4]]},{"g":"transport","v":"Self-arranged","p":0,"box":[398.8,295.5,412.5,309.2],"alsoBoxes":[[347.7,357.1,361.4,370.8]]},{"g":"trip","v":"Single trip","p":0,"box":[400.4,307.4,414.1,321.1],"alsoBoxes":[[346.1,369.5,359.8,383.2]]},{"g":"trip","v":"Round trip","p":0,"box":[463.5,307.9,477.2,321.6],"alsoBoxes":[[391.9,368.5,405.6,382.2]]}],"grids":[{"id":"students","p":1,"size":11,"cols":[[93.6,28.8],[128.4,43.7],[178.1,86.2],[270.3,36.5],[390.8,93.3]],"rows":[138.1,160.7,183.2,205.8,228.3,250.8,273.4,295.9,318.5,341.1]}]},"amendment":{"pdf":"forms/amendment.pdf","pages":[{"w":612.0,"h":792.0},{"w":612.0,"h":792.0}],"fields":[{"k":"dd","p":0,"x":246,"b":167.9,"w":24,"s":11},{"k":"mm","p":0,"x":285,"b":167.9,"w":20,"s":11},{"k":"yy","p":0,"x":320,"b":167.9,"w":25,"s":11},{"k":"teacher","p":0,"x":165,"b":193.3,"w":177,"s":11},{"k":"subject","p":0,"x":169,"b":362.4,"w":175,"s":11},{"k":"classes","p":0,"x":220,"b":387.8,"w":123,"s":11},{"k":"stuName","p":0,"x":80,"b":651.2,"w":91,"s":11},{"k":"stuClass","p":0,"x":109,"b":677.5,"w":53,"s":11},{"k":"stuNo","p":0,"x":128,"b":703.8,"w":37,"s":11},{"k":"aaOther","p":0,"x":416,"b":501.2,"w":103,"s":11},{"k":"sdOther","p":0,"x":416,"b":637.5,"w":103,"s":11},{"k":"detail1","p":1,"x":81,"b":118.8,"w":454,"s":11},{"k":"detail2","p":1,"x":81,"b":144.0,"w":454,"s":11},{"k":"detail3","p":1,"x":81,"b":169.4,"w":454,"s":11},{"k":"detail4","p":1,"x":81,"b":194.7,"w":454,"s":11},{"k":"reasons","p":1,"x":81,"b":259.6,"w":454,"s":11,"multi":{"lines":4,"step":25.2}}],"ticks":[{"g":"term","v":"1","p":0,"box":[172.9,241.3,183.5,251.9]},{"g":"term","v":"2","p":0,"box":[276.2,241.3,286.8,251.9]},{"g":"term","v":"P","p":0,"box":[383.0,241.3,393.6,251.9]},{"g":"type","v":"AA","p":0,"box":[170.9,266.5,181.5,277.1]},{"g":"type","v":"SD","p":0,"box":[275.2,266.5,285.8,277.1]},{"g":"type","v":"OLE","p":0,"box":[383.9,266.5,394.5,277.1]},{"g":"assess","v":"Uniform Test","p":0,"box":[76.5,454.0,84.2,465.5]},{"g":"assess","v":"Assessment","p":0,"box":[76.5,466.6,84.2,478.1]},{"g":"assess","v":"PreMock","p":0,"box":[76.5,479.7,84.2,491.2]},{"g":"assess","v":"Mock","p":0,"box":[76.5,494.1,84.2,505.6]},{"g":"assess","v":"PBL report","p":0,"box":[76.5,506.2,84.2,517.7]},{"g":"aaItems","v":"Assessment Paper Mark","p":0,"box":[192.4,454.0,200.1,465.5]},{"g":"aaItems","v":"Term-end Daily Mark","p":0,"box":[192.4,467.1,200.1,478.6]},{"g":"aaItems","v":"Term-end Subject Remarks","p":0,"box":[192.4,481.3,200.1,492.8]},{"g":"aaAttach","v":"Verification list","p":0,"box":[369.7,454.0,377.4,465.5]},{"g":"aaAttach","v":"Excel/csv file sent to ITA","p":0,"box":[369.7,479.2,377.4,490.7]},{"g":"aaAttach","v":"Other","p":0,"box":[369.7,491.9,377.4,503.4]},{"g":"sdItems","v":"CT Comment","p":0,"box":[196.9,615.6,204.6,627.1]},{"g":"sdItems","v":"Conduct and Generic Skills","p":0,"box":[196.9,628.2,204.6,639.7]},{"g":"sdItems","v":"Class Committee and Subject Representatives List","p":0,"box":[196.9,641.0,204.6,652.5]},{"g":"sdItems","v":"Award Nomination","p":0,"box":[196.9,666.2,204.6,677.7]},{"g":"sdItems","v":"OLE (Clubs & Services)","p":0,"box":[196.9,678.9,204.6,690.4]},{"g":"sdItems","v":"OLE Achievements","p":0,"box":[196.9,691.5,204.6,703.0]},{"g":"sdItems","v":"Merit or Demerit Record","p":0,"box":[196.9,704.2,204.6,715.7]},{"g":"sdAttach","v":"Excel/csv file sent to ITA","p":0,"box":[369.7,615.6,377.4,627.1]},{"g":"sdAttach","v":"Other","p":0,"box":[369.7,628.2,377.4,639.7]}],"grids":[]},"notice":{"pdf":"forms/notice.pdf","pages":[{"w":841.89,"h":595.3}],"fields":[{"k":"name","p":0,"x":95.9,"b":205.9,"w":276,"s":22,"bold":1,"cover":[93,183,375,212.5],"line":[93,210.9,375]},{"k":"cls","p":0,"x":551.8,"b":205.9,"w":28,"s":22,"bold":1,"cover":[549,183,583,212.5],"line":[549,210.9,583]},{"k":"no","p":0,"x":618.9,"b":205.9,"w":27,"s":22,"bold":1,"cover":[616,183,649,212.5],"line":[616,210.9,649]},{"k":"venue","p":0,"x":181.1,"b":260.8,"w":216,"s":26,"bold":1,"cover":[178,234,401,268.5],"line":[175.7,266.6,480.2]},{"k":"date","p":0,"x":553.2,"b":258.9,"w":80,"s":24,"bold":1,"cover":[550,234,636,268.5],"line":[550,266.6,636]},{"k":"week","p":0,"x":675.9,"b":258.9,"w":80,"s":24,"bold":1,"cover":[673,234,759,268.5],"line":[673,266.6,759]},{"k":"time","p":0,"x":69.2,"b":316.5,"w":229.8,"s":26,"bold":1,"a":"c","cover":[135,290,233,324.5],"line":[69.2,322.3,299.0]},{"k":"teacher","p":0,"x":388.2,"b":316.5,"w":370.6,"s":26,"bold":1,"a":"c","cover":[452,290,695,324.5],"line":[452,322.3,689]},{"k":"regarding","p":0,"x":137.8,"b":372.2,"w":654.6,"s":26,"bold":1,"a":"c","cover":[237,345,693,380.5],"line":[237,378.0,693]},{"k":"teacher2","p":0,"x":582.7,"b":500.0,"w":180.9,"s":22,"a":"c","cover":[555,477,803,507.5],"line":[582.7,502.4,763.6]}],"ticks":[],"grids":[]}};
+const FIELD_MAP = {"leave":{"pdf":"forms/leave.pdf","pages":[{"w":595.22,"h":842.0}],"fields":[{"k":"name","p":0,"x":71,"b":103.0,"w":216,"s":11},{"k":"staffNo","p":0,"x":354,"b":103.0,"w":90,"s":11},{"k":"fromD","p":0,"x":84,"b":158.0,"w":31,"s":11},{"k":"fromM","p":0,"x":120,"b":158.0,"w":37,"s":11},{"k":"fromY","p":0,"x":162,"b":158.0,"w":34,"s":11},{"k":"fromT","p":0,"x":201,"b":158.0,"w":32,"s":11},{"k":"toD","p":0,"x":264,"b":158.0,"w":31,"s":11},{"k":"toM","p":0,"x":300,"b":158.0,"w":37,"s":11},{"k":"toY","p":0,"x":342,"b":158.0,"w":34,"s":11},{"k":"toT","p":0,"x":379,"b":158.0,"w":32,"s":11},{"k":"days","p":0,"x":421,"b":157.9,"w":25,"s":11,"also":[[421,176.2]]},{"k":"hours","p":0,"x":482,"b":157.9,"w":31,"s":11,"also":[[482,176.2]]},{"k":"remarks","p":0,"x":461,"b":236.7,"w":96,"s":11},{"k":"fromD2","p":0,"x":84,"b":176.2,"w":31,"s":11},{"k":"fromM2","p":0,"x":120,"b":176.2,"w":37,"s":11},{"k":"fromY2","p":0,"x":162,"b":176.2,"w":34,"s":11},{"k":"fromT2","p":0,"x":201,"b":176.2,"w":32,"s":11},{"k":"toD2","p":0,"x":264,"b":176.2,"w":31,"s":11},{"k":"toM2","p":0,"x":300,"b":176.2,"w":37,"s":11},{"k":"toY2","p":0,"x":342,"b":176.2,"w":34,"s":11},{"k":"toT2","p":0,"x":379,"b":176.2,"w":32,"s":11},{"k":"fromD3","p":0,"x":84,"b":196.5,"w":31,"s":11},{"k":"fromM3","p":0,"x":120,"b":196.5,"w":37,"s":11},{"k":"fromY3","p":0,"x":162,"b":196.5,"w":34,"s":11},{"k":"fromT3","p":0,"x":201,"b":196.5,"w":32,"s":11},{"k":"toD3","p":0,"x":264,"b":196.5,"w":31,"s":11},{"k":"toM3","p":0,"x":300,"b":196.5,"w":37,"s":11},{"k":"toY3","p":0,"x":342,"b":196.5,"w":34,"s":11},{"k":"toT3","p":0,"x":379,"b":196.5,"w":32,"s":11},{"k":"discDutyDetail","p":0,"x":341,"b":492.8,"w":219,"s":11},{"k":"ctDuty","p":0,"x":445.5,"b":515.7,"w":31,"s":11},{"k":"oleDuty","p":0,"x":368,"b":532.6,"w":192,"s":11,"multi":{"lines":2,"step":24.8,"xs":[368,341],"ws":[192,219]}},{"k":"othersDuty","p":0,"x":376,"b":574.2,"w":185,"s":11},{"k":"sigDateApp","p":0,"x":67,"b":699.5,"w":68,"s":10},{"k":"sigDateHSD","p":0,"x":170,"b":699.5,"w":96,"s":10},{"k":"sigDateVP","p":0,"x":305,"b":699.5,"w":62,"s":10},{"k":"sigDateAppr","p":0,"x":407,"b":699.5,"w":159,"s":10}],"ticks":[{"g":"school","v":"Primary","p":0,"box":[467.2,70.1,476.9,82.2]},{"g":"school","v":"Secondary","p":0,"box":[467.2,88.1,476.9,100.2],"preTicked":true,"untick":{"cover":[466.5,85.0,477.5,101.5],"redrawBox":[467.2,88.1,476.9,100.2]}},{"g":"type","v":"Sick","p":0,"box":[44.9,205.1,54.7,217.2]},{"g":"type","v":"Marriage","p":0,"box":[146.9,205.1,156.7,217.2]},{"g":"type","v":"Maternity","p":0,"box":[236.9,205.1,246.7,217.2]},{"g":"type","v":"Jury Duty","p":0,"box":[334.9,205.1,344.6,217.2]},{"g":"type","v":"Compassionate","p":0,"box":[422.9,205.1,432.7,217.2]},{"g":"type","v":"Official","p":0,"box":[44.9,226.8,54.7,239.0]},{"g":"type","v":"Casual","p":0,"box":[146.9,226.8,156.7,239.0]},{"g":"type","v":"Paternity","p":0,"box":[236.9,226.8,246.7,239.0]},{"g":"type","v":"No Pay","p":0,"box":[334.9,226.8,344.6,239.0]},{"g":"discDuty","v":"Yes","p":0,"box":[434.8,463.0,444.6,475.2]},{"g":"discDuty","v":"No","p":0,"box":[478.9,463.0,488.7,475.2]}],"grids":[{"id":"swap","p":0,"size":10,"cols":[[41,56],[101.5,62],[167.5,44],[215.5,68],[287.5,56],[347.5,44],[395.5,44],[443.5,62],[509.5,56]],"rows":[379.1,399.2,417.3,435.3],"covers":{"0":[[65.5,368.2,76.5,381.2],[65.5,387.3,76.5,400.3],[65.5,405.3,76.5,418.3],[65.5,423.3,76.5,436.3]],"4":[[311.5,368.2,322.5,381.2],[311.5,387.3,322.5,400.3],[311.5,405.3,322.5,418.3],[311.5,423.3,322.5,436.3]]}},{"id":"subs","p":0,"size":10,"cols":[[40,58],[100.5,63],[166.5,45],[214.5,105]],"rows":[498.4,517.2,536.1,555.0,573.8]}],"sigs":[{"k":"applicant","label":"Applicant","p":0,"box":[40,605,128,632]},{"k":"endorsedHSD","label":"Endorsed by — Subject Coordinator / HSD","p":0,"box":[143,605,263,632]},{"k":"endorsedVP","label":"Endorsed by — Vice Principal","p":0,"box":[277,605,376,632]},{"k":"approved","label":"Approved by","p":0,"box":[388,605,568,632]}]},"messenger":{"pdf":"forms/messenger.pdf","pages":[{"w":612.0,"h":792.0}],"fields":[{"k":"date","p":0,"x":138,"b":154.2,"w":106,"s":10},{"k":"dept","p":0,"x":80,"b":240.4,"w":113,"s":10},{"k":"applicant","p":0,"x":222,"b":206.6,"w":157,"s":10},{"k":"ext","p":0,"x":222,"b":240.4,"w":48,"s":10},{"k":"mobile","p":0,"x":283,"b":240.4,"w":97,"s":10},{"k":"itemOther","p":0,"x":127,"b":407.8,"w":410,"s":10},{"k":"qty","p":0,"x":137,"b":441.9,"w":111,"s":10},{"k":"weight","p":0,"x":387,"b":441.9,"w":151,"s":10},{"k":"amount","p":0,"x":395,"b":487.5,"w":143,"s":10},{"k":"org","p":0,"x":127,"b":550.2,"w":411,"s":10},{"k":"address","p":0,"x":127,"b":574.9,"w":411,"s":10,"multi":{"lines":2,"step":24.8}},{"k":"contact","p":0,"x":186,"b":644.0,"w":75,"s":10},{"k":"tel","p":0,"x":298,"b":644.0,"w":95,"s":10},{"k":"hours","p":0,"x":450,"b":644.0,"w":88,"s":10},{"k":"byDate","p":0,"x":194,"b":690.8,"w":129,"s":10},{"k":"ampm","p":0,"x":337,"b":690.8,"w":67,"s":10},{"k":"remarks","p":0,"x":82,"b":734.0,"w":456,"s":10,"multi":{"lines":2,"step":12.5}}],"ticks":[{"g":"section","v":"SS","p":0,"box":[80.6,177.9,89.0,188.3]},{"g":"section","v":"PS","p":0,"box":[118.1,177.9,126.5,188.3]},{"g":"section","v":"AS","p":0,"box":[155.8,177.9,164.2,188.3]},{"g":"service","v":"Delivery","p":0,"box":[205.1,262.8,216.9,277.4]},{"g":"service","v":"Collection","p":0,"box":[344.3,262.8,356.1,277.4]},{"g":"item","v":"EDB Materials","p":0,"box":[84.5,320.4,92.9,330.8]},{"g":"item","v":"Forms/Application","p":0,"box":[205.6,320.4,214.0,330.8]},{"g":"item","v":"Certificate/Prize/Trophy","p":0,"box":[309.9,320.4,318.3,330.8]},{"g":"item","v":"Documents","p":0,"box":[435.1,320.4,443.5,330.8]},{"g":"item","v":"Teaching/Learning Kit","p":0,"box":[84.5,354.6,92.9,365.0]},{"g":"item","v":"Book/Magazine","p":0,"box":[205.6,354.6,214.0,365.0]},{"g":"item","v":"Student Artwork","p":0,"box":[309.9,354.6,318.3,365.0]},{"g":"item","v":"Others","p":0,"box":[84.5,388.4,92.9,398.9]},{"g":"attach","v":"Related document","p":0,"box":[84.5,468.1,92.9,478.6]},{"g":"attach","v":"Cash/Cheque","p":0,"box":[327.4,468.1,335.8,478.6]}],"grids":[],"sigs":[]},"outings":{"pdf":"forms/outings.pdf","pages":[{"w":595.32,"h":841.92},{"w":595.32,"h":841.92}],"fields":[{"k":"function","p":0,"x":247,"b":180.0,"w":298,"s":12},{"k":"date","p":0,"x":247,"b":213.0,"w":298,"s":12},{"k":"time","p":0,"x":247,"b":246.0,"w":298,"s":12},{"k":"venue","p":0,"x":247,"b":279.0,"w":298,"s":12},{"k":"arrival","p":0,"x":347,"b":328.9,"w":74,"s":11,"also":[[316,391.9]]},{"k":"depart","p":0,"x":386,"b":341.8,"w":73,"s":11,"also":[[479,391.9]]},{"k":"tM","p":0,"x":352,"b":409.8,"w":22,"s":12,"a":"c"},{"k":"tF","p":0,"x":393.5,"b":409.8,"w":22,"s":12,"a":"c"},{"k":"tT","p":0,"x":453.5,"b":409.8,"w":34,"s":12,"a":"c"},{"k":"sM","p":0,"x":352,"b":421.8,"w":22,"s":12,"a":"c"},{"k":"sF","p":0,"x":393.5,"b":421.8,"w":22,"s":12,"a":"c"},{"k":"sT","p":0,"x":453.5,"b":421.8,"w":34,"s":12,"a":"c"},{"k":"age","p":0,"x":247,"b":451.0,"w":298,"s":12},{"k":"cost","p":0,"x":247,"b":484.0,"w":298,"s":12},{"k":"expend","p":0,"x":365,"b":505.5,"w":180,"s":11,"multi":{"lines":2,"step":12.0,"xs":[365,332],"ws":[180,213]}},{"k":"assist","p":0,"x":298,"b":538.6,"w":247,"s":11},{"k":"tic","p":0,"x":298,"b":571.8,"w":46,"s":11},{"k":"police","p":0,"x":247,"b":611.0,"w":298,"s":11},{"k":"ticDate","p":0,"x":498,"b":572,"w":50,"s":11},{"k":"endDate","p":0,"x":443,"b":638,"w":105,"s":11},{"k":"apprDate","p":0,"x":446,"b":672.7,"w":102,"s":11},{"k":"remark","p":0,"x":247,"b":715,"w":208,"s":11,"multi":{"lines":2,"step":14,"xs":[247,247],"ws":[208,208]}}],"ticks":[{"g":"nature","v":"Curriculum-related","p":0,"box":[244.8,131.0,260.1,146.3],"preTicked":true,"untick":{"cover":[243.5,129.5,261.5,147.5],"redrawBox":[244.8,131.0,260.1,146.3]}},{"g":"nature","v":"Others","p":0,"box":[394.9,130.9,410.2,146.2]},{"g":"transport","v":"Arranged by school","p":0,"box":[246.1,297.0,259.8,310.7],"alsoBoxes":[[244.2,357.7,257.9,371.4]]},{"g":"transport","v":"Self-arranged","p":0,"box":[398.8,295.5,412.5,309.2],"alsoBoxes":[[347.7,357.1,361.4,370.8]]},{"g":"trip","v":"Single trip","p":0,"box":[400.4,307.4,414.1,321.1],"alsoBoxes":[[346.1,369.5,359.8,383.2]]},{"g":"trip","v":"Round trip","p":0,"box":[463.5,307.9,477.2,321.6],"alsoBoxes":[[391.9,368.5,405.6,382.2]]},{"g":"policeNotify","v":"Yes","p":0,"box":[472.1,710.5,484.1,722.5]},{"g":"policeNotify","v":"No","p":0,"box":[520.1,710.5,532.1,722.5]}],"grids":[{"id":"students","p":1,"size":11,"cols":[[93.6,28.8],[128.4,43.7],[178.1,86.2],[270.3,36.5],[311.6,74],[390.8,93.3],[488.9,73]],"rows":[138.1,160.7,183.2,205.8,228.3,250.8,273.4,295.9,318.5,341.1,363.7,386.2,408.8,431.4,453.9,476.5,499.1,521.6,544.2,566.8,589.3,611.9,634.5,657.0,679.6]}],"sigs":[{"k":"tic","label":"Teacher-in-charge","p":0,"box":[348,576,449,594]},{"k":"endorsed","label":"Endorsed by OLE Master","p":0,"box":[245,643,394,662]},{"k":"approved","label":"Approved by Deputy Principal","p":0,"box":[245,678,394,697]}]},"amendment":{"pdf":"forms/amendment.pdf","pages":[{"w":612.0,"h":792.0},{"w":612.0,"h":792.0}],"fields":[{"k":"dd","p":0,"x":246,"b":167.9,"w":24,"s":11},{"k":"mm","p":0,"x":285,"b":167.9,"w":20,"s":11},{"k":"yy","p":0,"x":320,"b":167.9,"w":25,"s":11},{"k":"teacher","p":0,"x":165,"b":193.3,"w":177,"s":11},{"k":"subject","p":0,"x":169,"b":362.4,"w":175,"s":11},{"k":"classes","p":0,"x":220,"b":387.8,"w":123,"s":11},{"k":"stuName","p":0,"x":80,"b":651.2,"w":91,"s":11},{"k":"stuClass","p":0,"x":109,"b":677.5,"w":53,"s":11},{"k":"stuNo","p":0,"x":128,"b":703.8,"w":37,"s":11},{"k":"aaOther","p":0,"x":416,"b":501.2,"w":103,"s":11},{"k":"sdOther","p":0,"x":416,"b":637.5,"w":103,"s":11},{"k":"detail1","p":1,"x":81,"b":118.8,"w":454,"s":11},{"k":"detail2","p":1,"x":81,"b":144.0,"w":454,"s":11},{"k":"detail3","p":1,"x":81,"b":169.4,"w":454,"s":11},{"k":"detail4","p":1,"x":81,"b":194.7,"w":454,"s":11},{"k":"reasons","p":1,"x":81,"b":259.6,"w":454,"s":11,"multi":{"lines":4,"step":25.2}},{"k":"endDate","p":1,"x":397,"b":394,"w":114,"s":11},{"k":"appName","p":1,"x":111,"b":549,"w":95,"s":11},{"k":"appDate","p":1,"x":103,"b":577,"w":85,"s":11},{"k":"apprDate","p":1,"x":263,"b":577,"w":85,"s":11},{"k":"handName","p":1,"x":418,"b":549,"w":88,"s":11},{"k":"handDate","p":1,"x":423,"b":577,"w":94,"s":11},{"k":"followUp","p":1,"x":81,"b":632,"w":290,"s":11,"multi":{"lines":4,"step":25,"xs":[81,81,81,81],"ws":[290,290,290,290]}},{"k":"confDate","p":1,"x":426,"b":698.5,"w":93,"s":11}],"ticks":[{"g":"term","v":"1","p":0,"box":[172.9,241.3,183.5,251.9]},{"g":"term","v":"2","p":0,"box":[276.2,241.3,286.8,251.9]},{"g":"term","v":"P","p":0,"box":[383.0,241.3,393.6,251.9]},{"g":"type","v":"AA","p":0,"box":[170.9,266.5,181.5,277.1]},{"g":"type","v":"SD","p":0,"box":[275.2,266.5,285.8,277.1]},{"g":"type","v":"OLE","p":0,"box":[383.9,266.5,394.5,277.1]},{"g":"assess","v":"Uniform Test","p":0,"box":[76.5,454.0,84.2,465.5]},{"g":"assess","v":"Assessment","p":0,"box":[76.5,466.6,84.2,478.1]},{"g":"assess","v":"PreMock","p":0,"box":[76.5,479.7,84.2,491.2]},{"g":"assess","v":"Mock","p":0,"box":[76.5,494.1,84.2,505.6]},{"g":"assess","v":"PBL report","p":0,"box":[76.5,506.2,84.2,517.7]},{"g":"aaItems","v":"Assessment Paper Mark","p":0,"box":[192.4,454.0,200.1,465.5]},{"g":"aaItems","v":"Term-end Daily Mark","p":0,"box":[192.4,467.1,200.1,478.6]},{"g":"aaItems","v":"Term-end Subject Remarks","p":0,"box":[192.4,481.3,200.1,492.8]},{"g":"aaAttach","v":"Verification list","p":0,"box":[369.7,454.0,377.4,465.5]},{"g":"aaAttach","v":"Excel/csv file sent to ITA","p":0,"box":[369.7,479.2,377.4,490.7]},{"g":"aaAttach","v":"Other","p":0,"box":[369.7,491.9,377.4,503.4]},{"g":"sdItems","v":"CT Comment","p":0,"box":[196.9,615.6,204.6,627.1]},{"g":"sdItems","v":"Conduct and Generic Skills","p":0,"box":[196.9,628.2,204.6,639.7]},{"g":"sdItems","v":"Class Committee and Subject Representatives List","p":0,"box":[196.9,641.0,204.6,652.5]},{"g":"sdItems","v":"Award Nomination","p":0,"box":[196.9,666.2,204.6,677.7]},{"g":"sdItems","v":"OLE (Clubs & Services)","p":0,"box":[196.9,678.9,204.6,690.4]},{"g":"sdItems","v":"OLE Achievements","p":0,"box":[196.9,691.5,204.6,703.0]},{"g":"sdItems","v":"Merit or Demerit Record","p":0,"box":[196.9,704.2,204.6,715.7]},{"g":"sdAttach","v":"Excel/csv file sent to ITA","p":0,"box":[369.7,615.6,377.4,627.1]},{"g":"sdAttach","v":"Other","p":0,"box":[369.7,628.2,377.4,639.7]}],"grids":[],"sigs":[{"k":"endorsed","label":"Endorsed by","p":1,"box":[146,365,372,395]},{"k":"applicant","label":"Applicant (Corresponding Teacher)","p":1,"box":[79,492,214,522]},{"k":"approved","label":"Approved by","p":1,"box":[233,492,362,522]},{"k":"handled","label":"Handled by (ITA)","p":1,"box":[386,492,499,522]},{"k":"confirmed","label":"Confirmed by — Deputy Principal","p":1,"box":[386,620,517,652]}]},"notice":{"pdf":"forms/notice.pdf","pages":[{"w":841.89,"h":595.3}],"fields":[{"k":"name","p":0,"x":95.9,"b":205.9,"w":276,"s":22,"bold":1,"cover":[93,183,375,212.5],"line":[93,210.9,375]},{"k":"cls","p":0,"x":551.8,"b":205.9,"w":28,"s":22,"bold":1,"cover":[549,183,583,212.5],"line":[549,210.9,583]},{"k":"no","p":0,"x":618.9,"b":205.9,"w":27,"s":22,"bold":1,"cover":[616,183,649,212.5],"line":[616,210.9,649]},{"k":"venue","p":0,"x":181.1,"b":260.8,"w":216,"s":26,"bold":1,"cover":[178,234,401,268.5],"line":[175.7,266.6,480.2]},{"k":"date","p":0,"x":553.2,"b":258.9,"w":80,"s":24,"bold":1,"cover":[550,234,636,268.5],"line":[550,266.6,636]},{"k":"week","p":0,"x":675.9,"b":258.9,"w":80,"s":24,"bold":1,"cover":[673,234,759,268.5],"line":[673,266.6,759]},{"k":"time","p":0,"x":69.2,"b":316.5,"w":229.8,"s":26,"bold":1,"a":"c","cover":[135,290,233,324.5],"line":[69.2,322.3,299.0]},{"k":"teacher","p":0,"x":388.2,"b":316.5,"w":370.6,"s":26,"bold":1,"a":"c","cover":[452,290,695,324.5],"line":[452,322.3,689]},{"k":"regarding","p":0,"x":137.8,"b":372.2,"w":654.6,"s":26,"bold":1,"a":"c","cover":[237,345,693,380.5],"line":[237,378.0,693]},{"k":"teacher2","p":0,"x":582.7,"b":500.0,"w":180.9,"s":22,"a":"c","cover":[555,477,803,507.5],"line":[582.7,502.4,763.6]}],"ticks":[],"grids":[]}};
 const FM_INK = "#1a1a9e";
 function fmEl(id){return document.getElementById(id)}
 function fmV(id){const e=fmEl(id);return e?e.value.trim():""}
@@ -633,8 +576,38 @@ function fmSaveRecord(key,values,statusId){
 }
 function fmOpen(key){fmEl("fmGrid").style.display="none";$$(".fm-panel").forEach(p=>p.style.display="none");const p=fmEl("fm-panel-"+key);if(p)p.style.display="block";window.scrollTo({top:0,behavior:"smooth"});if(FIELD_MAP[key])fmRenderForm(key)}
 function fmBack(){$$(".fm-panel").forEach(p=>p.style.display="none");fmEl("fmGrid").style.display="grid";window.scrollTo({top:0,behavior:"smooth"})}
-function fmTickSel(key,group){return [...document.querySelectorAll('input[name="tk-'+key+'-'+group+'"]:checked')].map(e=>e.value)}
-function fmTickOne(key,group){const s=fmTickSel(key,group);return s.length?s[0]:""}
+/* ----- Tick-box state: boxes are clicked directly on the form ----- */
+const FM_TICK_MULTI={messenger:{attach:1},amendment:{aaItems:1,aaAttach:1,sdItems:1,sdAttach:1}};
+const FM_TICK_DEF={leave:{school:["Secondary"]},messenger:{service:["Delivery"],title:["Mr."]},outings:{nature:["Curriculum-related"],transport:["Arranged by school"],trip:["Round trip"]},amendment:{}};
+const fmTickState={};
+function fmInitTicks(key){
+  if(fmTickState[key])return;
+  const st={}, def=FM_TICK_DEF[key]||{};
+  for(const g in def)st[g]=def[g].slice();
+  (FIELD_MAP[key].ticks||[]).forEach(t=>{if(t.preTicked&&!(st[t.g]||[]).includes(t.v))st[t.g]=(st[t.g]||[]).concat([t.v]);});
+  fmTickState[key]=st;
+}
+function fmTickSel(key,group){fmInitTicks(key); return (fmTickState[key][group]||[]).slice();}
+function fmTickOne(key,group){const s=fmTickSel(key,group); return s.length?s[0]:"";}
+function fmTickClick(key,group,value){
+  fmInitTicks(key);
+  const multi=FM_TICK_MULTI[key]&&FM_TICK_MULTI[key][group];
+  const cur=fmTickState[key][group]||[];
+  if(multi)fmTickState[key][group]=cur.includes(value)?cur.filter(x=>x!==value):cur.concat([value]);
+  else fmTickState[key][group]=[value];
+  fmPaintTicks(key);
+}
+function fmPaintTicks(key){
+  const cache={};
+  $$('.fm-tick[data-form="'+key+'"]').forEach(z=>{
+    const g=z.dataset.g;
+    if(!(g in cache))cache[g]=fmTickSel(key,g);
+    const on=cache[g].includes(z.dataset.v);
+    z.classList.toggle("on",on);
+    if(z.dataset.pre){z.classList.toggle("pre-on",on); z.classList.toggle("pre-off",!on);}
+    z.setAttribute("aria-checked",on?"true":"false");
+  });
+}
 
 /* ----- PDF bytes (base64 in repo -> bytes) ----- */
 const fmBytesCache={};
@@ -698,6 +671,19 @@ function fmAddInputs(key,spec,pno,wrap,pw,ph){
     if(f.a==="r")el.style.textAlign="right";
     el.setAttribute("aria-label",f.k);
     wrap.appendChild(el);
+    (f.also||[]).forEach(pos=>{
+      const a2=document.createElement(multi?"textarea":"input");
+      if(!multi)a2.type="text";
+      a2.className="fm-inp";
+      a2.dataset.form=key; a2.dataset.fkey=f.k; a2.dataset.size=f.s; a2.dataset.pagew=pw; a2.dataset.also="1";
+      a2.style.left=(pos[0]/pw*100)+"%";
+      a2.style.top=((pos[1]-f.s*1.18)/ph*100)+"%";
+      a2.style.width=(f.w/pw*100)+"%";
+      a2.style.height=(f.s*1.5/ph*100)+"%";
+      if(f.a==="c")a2.style.textAlign="center";
+      a2.setAttribute("aria-label",f.k);
+      wrap.appendChild(a2);
+    });
   });
   (spec.grids||[]).filter(g=>g.p===pno).forEach(g=>{
     g.rows.forEach((base,r)=>{
@@ -714,11 +700,59 @@ function fmAddInputs(key,spec,pno,wrap,pw,ph){
       });
     });
   });
+  spec.ticks.filter(t=>t.p===pno).forEach(t=>{
+    const boxes=[{box:t.box,pre:!!t.preTicked}].concat((t.alsoBoxes||[]).map(b=>({box:b,pre:false})));
+    boxes.forEach(({box,pre})=>{
+      const z=document.createElement("div");
+      z.className="fm-tick";
+      z.dataset.form=key; z.dataset.g=t.g; z.dataset.v=t.v; z.dataset.size=(box[3]-box[1]); z.dataset.pagew=pw;
+      if(pre)z.dataset.pre="1";
+      z.style.left=(box[0]/pw*100)+"%";
+      z.style.top=(box[1]/ph*100)+"%";
+      z.style.width=((box[2]-box[0])/pw*100)+"%";
+      z.style.height=((box[3]-box[1])/ph*100)+"%";
+      z.title=t.g+": "+t.v;
+      z.setAttribute("role","checkbox");
+      const mk=document.createElement("span");
+      mk.className="fm-tick-mark"; mk.textContent="\u2713";
+      z.appendChild(mk);
+      z.addEventListener("click",()=>fmTickClick(key,t.g,t.v));
+      wrap.appendChild(z);
+    });
+  });
+  (spec.sigs||[]).filter(s=>s.p===pno).forEach(s=>{
+    const z=document.createElement("div");
+    z.className="fm-sig";
+    z.dataset.form=key; z.dataset.sig=s.k; z.dataset.label=s.label||s.k; z.dataset.pagew=pw;
+    z.style.left=(s.box[0]/pw*100)+"%";
+    z.style.top=(s.box[1]/ph*100)+"%";
+    z.style.width=((s.box[2]-s.box[0])/pw*100)+"%";
+    z.style.height=((s.box[3]-s.box[1])/ph*100)+"%";
+    z.title="Click to sign";
+    const hint=document.createElement("span");
+    hint.className="fm-sig-hint"; hint.textContent="\u270E Sign";
+    const img=document.createElement("img");
+    img.className="fm-sig-img"; img.alt="signature";
+    z.appendChild(hint); z.appendChild(img);
+    z.addEventListener("click",()=>fmOpenSig(key,s.k,z));
+    wrap.appendChild(z);
+  });
+  fmPaintTicks(key);
 }
 function fmFitFonts(){
   $$(".fm-inp").forEach(el=>{
     const wrap=el.closest(".pdf-page"); if(!wrap)return;
     el.style.fontSize=(wrap.clientWidth*parseFloat(el.dataset.size)/parseFloat(el.dataset.pagew))+"px";
+  });
+  $$(".fm-tick").forEach(z=>{
+    const wrap=z.closest(".pdf-page"); if(!wrap)return;
+    const mk=z.querySelector(".fm-tick-mark");
+    if(mk)mk.style.fontSize=(wrap.clientWidth*parseFloat(z.dataset.size)*1.02/parseFloat(z.dataset.pagew))+"px";
+  });
+  $$(".fm-sig").forEach(z=>{
+    const wrap=z.closest(".pdf-page"); if(!wrap)return;
+    const hint=z.querySelector(".fm-sig-hint");
+    if(hint)hint.style.fontSize=(wrap.clientWidth*11/parseFloat(z.dataset.pagew))+"px";
   });
 }
 window.addEventListener("resize",fmFitFonts);
@@ -814,6 +848,15 @@ async function fmFillDoc(key,vals,tickSel){
     await fmDrawTick(doc,pages[t.p],H(t.p),t.box);
     if(t.alsoBoxes)for(const b of t.alsoBoxes)await fmDrawTick(doc,pages[t.p],H(t.p),b);
   }
+  for(const s of (spec.sigs||[])){
+    const data=fmSigData[key]&&fmSigData[key][s.k];
+    if(!data)continue;
+    const png=await doc.embedPng(fmDataUrlBytes(data));
+    const bw=s.box[2]-s.box[0], bh=s.box[3]-s.box[1];
+    const sc=Math.min(bw/png.width,bh/png.height);
+    const w=png.width*sc, h=png.height*sc;
+    pages[s.p].drawImage(png,{x:s.box[0]+(bw-w)/2,y:H(s.p)-s.box[3]+(bh-h)/2,width:w,height:h});
+  }
   return doc;
 }
 async function fmDownloadPdf(doc,filename){
@@ -824,6 +867,63 @@ async function fmDownloadPdf(doc,filename){
   setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 
+/* ----- Direct signing on the form ----- */
+const fmSigData={};
+let fmSigTarget=null, fmSigDrawing=false, fmSigLast=null;
+function fmDataUrlBytes(u){
+  const bin=atob(u.split(",")[1]);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function fmSigSetup(){
+  const cv=fmEl("fmSigPad"); if(!cv||cv.dataset.ready)return; cv.dataset.ready="1";
+  const ctx=cv.getContext("2d");
+  ctx.lineWidth=2.8; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=FM_INK;
+  const pos=e=>{const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height};};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault(); try{cv.setPointerCapture(e.pointerId);}catch(err){} fmSigDrawing=true; fmSigLast=pos(e);});
+  cv.addEventListener("pointermove",e=>{if(!fmSigDrawing)return; const p=pos(e); ctx.beginPath(); ctx.moveTo(fmSigLast.x,fmSigLast.y); ctx.lineTo(p.x,p.y); ctx.stroke(); fmSigLast=p;});
+  const end=()=>{fmSigDrawing=false;};
+  cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end);
+}
+function fmOpenSig(key,k,zone){
+  fmSigSetup();
+  fmSigTarget={key:key,k:k,zone:zone};
+  fmEl("fmSigTitle").textContent="Sign \u2014 "+(zone.dataset.label||k);
+  const cv=fmEl("fmSigPad"), ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const cur=fmSigData[key]&&fmSigData[key][k];
+  if(cur){const img=new Image(); img.onload=()=>{const sc=Math.min((cv.width-16)/img.width,(cv.height-16)/img.height); const w=img.width*sc, h=img.height*sc; ctx.drawImage(img,(cv.width-w)/2,cv.height-h-8,w,h);}; img.src=cur;}
+  fmEl("fmSigModal").style.display="flex";
+}
+function fmTrimCanvas(cv){
+  const ctx=cv.getContext("2d"), W=cv.width, Hh=cv.height;
+  const d=ctx.getImageData(0,0,W,Hh).data;
+  let minX=W,minY=Hh,maxX=-1,maxY=-1;
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){
+    if(d[(y*W+x)*4+3]>10){if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;}
+  }
+  if(maxX<0)return null;
+  const pad=8;
+  minX=Math.max(0,minX-pad); minY=Math.max(0,minY-pad); maxX=Math.min(W-1,maxX+pad); maxY=Math.min(Hh-1,maxY+pad);
+  const out=document.createElement("canvas");
+  out.width=maxX-minX+1; out.height=maxY-minY+1;
+  out.getContext("2d").drawImage(cv,minX,minY,out.width,out.height,0,0,out.width,out.height);
+  return out.toDataURL("image/png");
+}
+function fmSigDone(){
+  if(!fmSigTarget)return;
+  const data=fmTrimCanvas(fmEl("fmSigPad"));
+  const key=fmSigTarget.key, k=fmSigTarget.k, zone=fmSigTarget.zone;
+  fmSigData[key]=fmSigData[key]||{};
+  if(data)fmSigData[key][k]=data; else delete fmSigData[key][k];
+  const img=zone.querySelector(".fm-sig-img");
+  if(img){if(data){img.src=data; zone.classList.add("signed");}else{img.removeAttribute("src"); zone.classList.remove("signed");}}
+  fmEl("fmSigModal").style.display="none"; fmSigTarget=null;
+}
+function fmSigCancel(){fmEl("fmSigModal").style.display="none"; fmSigTarget=null;}
+function fmSigClear(){const cv=fmEl("fmSigPad"); if(cv)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);}
+
 /* ----- Leave Application (HR/F027T) ----- */
 async function fmDownloadLeave(){
   const v=fmVals("leave");
@@ -832,7 +932,7 @@ async function fmDownloadLeave(){
   const iso=(y,m,d)=>(y||m||d)?[y||"",(m||"").padStart(2,"0"),(d||"").padStart(2,"0")].join("-"):"";
   const from=iso(v.fromY,v.fromM,v.fromD)+(v.fromT?" "+v.fromT:"");
   const to=iso(v.toY,v.toM,v.toD)+(v.toT?" "+v.toT:"");
-  const doc=await fmFillDoc("leave",v,{school:[school],type:type?[type]:[]});
+  const doc=await fmFillDoc("leave",v,{school:[school],type:type?[type]:[],discDuty:fmTickSel("leave","discDuty")});
   await fmDownloadPdf(doc,"Leave_Application_filled.pdf");
   fmSaveRecord("leave",[v.name||"",v.staffNo||"",school,from,to,v.days||"",v.hours||"",type,v.remarks||""],"fm-status-leave");
 }
@@ -874,7 +974,7 @@ async function fmDownloadOutings(){
     drawVals.expend=lines.join("\n");
   }
   const students=(v.students||[]).map(r=>({cls:(r&&r[0])||"",no:(r&&r[1])||"",name:(r&&r[2])||""})).filter(s=>s.name||s.cls||s.no);
-  const ticks={nature:[nature],transport:trans?[trans]:[],trip:trip?[trip]:[]};
+  const ticks={nature:[nature],transport:trans?[trans]:[],trip:trip?[trip]:[],policeNotify:fmTickSel("outings","policeNotify")};
   const doc=await fmFillDoc("outings",drawVals,ticks);
   await fmDownloadPdf(doc,"Student_Outings_filled.pdf");
   fmSaveRecord("outings",[nature,v.function||"",v.date||"",v.time||"",v.venue||"",transSum,partSum,expSum,v.assist||"",v.tic||"",students.map(s=>s.cls+"/"+s.no+"/"+s.name).join("; ")],"fm-status-outings");
@@ -926,6 +1026,7 @@ function fmInStudents(){
 }
 async function fmGenInterview(){
   const teacher=fmV("fmInTeacher")||"Mr. Law Chi Wang", regarding=fmV("fmInRegarding"), time=fmV("fmInTime"), venue=fmV("fmInVenue"), week=fmV("fmInWeek");
+  const regards=fmV("fmInRegards")||teacher;
   let dateDisp=""; const dv=fmV("fmInDate");
   if(dv){const d=new Date(dv+"T00:00:00"); if(!isNaN(d))dateDisp=d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);}
   const students=fmInStudents();
@@ -937,7 +1038,7 @@ async function fmGenInterview(){
     const page=out.addPage([AW,AH]);
     for(let j=0;j<group.length;j++){
       const s=group[j];
-      const vals={name:s.name,cls:s.cls,no:s.no?"("+s.no+")":"",venue:venue,date:dateDisp,week:week?"("+week+"),":"",time:time,teacher:teacher?teacher+",":"",regarding:regarding,teacher2:teacher};
+      const vals={name:s.name,cls:s.cls,no:s.no?"("+s.no+")":"",venue:venue,date:dateDisp,week:week?"("+week+"),":"",time:time,teacher:teacher?teacher+",":"",regarding:regarding,teacher2:regards};
       const filled=await fmFillDoc("notice",vals,{});
       const fb=await filled.save();
       const emb=(await out.embedPdf(fb))[0];
@@ -959,6 +1060,16 @@ async function fmGenInterview(){
     const dv=fmV("fmInDate"); if(!dv)return;
     const d=new Date(dv+"T00:00:00"); if(isNaN(d))return;
     fmEl("fmInWeek").value=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];
+  });
+  const rg=fmEl("fmInRegards"), tc=fmEl("fmInTeacher");
+  if(rg&&tc){
+    tc.addEventListener("input",()=>{if(!rg.dataset.touched)rg.value=tc.value;});
+    rg.addEventListener("input",()=>{rg.dataset.touched="1";});
+  }
+  document.addEventListener("input",e=>{
+    const el=e.target;
+    if(!el.classList||!el.classList.contains("fm-inp")||!el.dataset.fkey||el.dataset.grid)return;
+    $$('.fm-inp[data-form="'+el.dataset.form+'"][data-fkey="'+el.dataset.fkey+'"]').forEach(o=>{if(o!==el)o.value=el.value;});
   });
 })();
 </script>
