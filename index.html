@@ -34,8 +34,9 @@ a{color:var(--teal)}
 .card h3{margin:0 0 6px;font-size:16px}
 .card p{margin:6px 0;color:#6B5D4F;font-size:13px;line-height:1.55}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin:0 4px 6px 0}
-.tag.fullflash{background:#D92D20;color:#fff;animation:fullblink 1s steps(2,start) infinite}
-@keyframes fullblink{to{visibility:hidden}}
+.tag.fullflash{background:#D92D20;color:#fff}
+.tag.newflash{background:#2E9E5B;color:#fff;animation:newblink 1s steps(2,start) infinite}
+@keyframes newblink{to{visibility:hidden}}
 .red{background:#FFE3E3;color:#C0392B}.green{background:#DFF7E8;color:#1E7A44}.blue{background:#DFF0FF;color:#1A6FBF}.orange{background:#FFEED6;color:#B45300}.teal{background:#D6F2EE;color:#0F766E}.grey{background:#F0EDE6;color:#6B5D4F}
 .btn{display:inline-block;background:var(--orange);color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;margin-top:4px}
 .btn.secondary{background:var(--teal)}
@@ -44,6 +45,18 @@ a{color:var(--teal)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .chips button{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
 .chips button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.flabel{align-self:center;font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
+.chips input[type=date]{border:1px solid var(--line);background:#fff;padding:6px 8px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink);font-family:inherit}
+.pdlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.pdrow{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pdrow:last-child{border-bottom:0}
+.pdrow:nth-child(even){background:#FFFBF2}
+.pdrow .pd-main{flex:1;min-width:0}
+.pdrow h3{margin:0 0 2px;font-size:15px}
+.pdrow .pd-meta{margin:0;font-size:13px;color:var(--muted)}
+.pdrow .pd-side{text-align:right;white-space:nowrap}
+.pdrow .pd-close{font-size:13px;color:var(--muted);margin-bottom:6px}
+.pdlist .hint{padding:12px 14px;margin:0}
 .cal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .cal-head{display:flex;justify-content:space-between;align-items:center}
 .cal-head button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
@@ -120,6 +133,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 .layout{flex-direction:column}.sidebar{width:auto;height:auto;position:static;padding:14px}
 .sidebar h1{font-size:22px}.nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap}
 .sidebar .note{display:none}.main{padding:14px 14px 32px}.grid{grid-template-columns:1fr}.search{min-width:0;width:100%}
+.pdrow{flex-direction:column;align-items:stretch;gap:6px}.pdrow .pd-side{text-align:left;display:flex;gap:12px;align-items:center}.pdrow .pd-close{margin-bottom:0}
 }
 </style>
 </head>
@@ -164,9 +178,10 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view" id="view-pd">
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
-<a id="pdSheetLink" class="btn secondary" href="#" target="_blank" rel="noopener" style="display:none;margin:8px 0">Review latest PD in Google Sheet →</a>
-<div class="chips" id="pdFilters"><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
-<div class="grid" id="pdGrid"></div>
+<div class="chips" id="pdFilters"><span class="flabel">Category</span><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
+<div class="chips" id="pdSubjects"></div>
+<div class="chips" id="pdClosing"><span class="flabel">Closing</span><button class="active" data-c="all">All dates</button><button data-c="week">Closing this week</button><button data-c="nextweek">Closing next week</button><button data-c="month">Closing this month</button><input type="date" id="pdFrom" title="Closing on or after"><span style="align-self:center">–</span><input type="date" id="pdTo" title="Closing on or before"></div>
+<div class="pdlist" id="pdGrid"></div>
 </section>
 
 <section class="view" id="view-competitions">
@@ -303,6 +318,8 @@ const SAMPLE_PD = [
  {title:"Achieving Carbon Neutrality (1): Biodiversity Conservation and National Security Education", cat:"Science", org:"HKEDB", event:"", close:"2027-01-04", mode:"", link:"#"},
  {title:"Certificate in PDP on Experimental Skills for Secondary Science Education", cat:"Science", org:"HKEDB", event:"2027-06-01", close:"2027-05-31", mode:"", link:"#"}
 ];
+function pdMarkNew(p){if(p&&/\(new\)/i.test(p.title||"")){p.new=true;p.title=p.title.replace(/\s*\(new\)/ig," ").replace(/\s+/g," ").trim()}return p}
+SAMPLE_PD.forEach(pdMarkNew);
 const SAMPLE_COMPETITIONS = [
  {title:"PolyU SCIENCE Young Talents Competition 2027", org:"Faculty of Science, The Hong Kong Polytechnic University (PolyU)", who:"Secondary 4–5 / Grade 10–11 students (2026/27)", focus:"Biology and Food Science, Chemistry, and Physics", prelim:"2027-01-30", prelimDetail:"Preliminary Round — Sat 30 Jan 2027, MCQ to test theoretical knowledge, at PolyU campus", final:"2027-04-17", finalDetail:"Final Competition & Awards Presentation Ceremony — Sat 17 Apr 2027, fun & challenging experiments/tasks at PolyU campus and laboratories", team:"Each school may nominate up to ONE team of 3–4 students, accompanied by 1 teacher advisor", prizes:"Attractive cash rewards for the top 10 winning teams", followup:"Christopher Liu", link:"#", note:"Follow up by Christopher Liu. Confirm team nomination well before 30 Jan 2027."}
 ];
@@ -393,7 +410,7 @@ const fmt=d=>{if(!d)return"";const x=new Date(d+"T00:00:00");return isNaN(x)?d:x
 const daysLeft=d=>{if(!d)return null;return Math.round((new Date(d+"T00:00:00")-new Date(new Date().toDateString()))/86400000)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let DATA={events:SAMPLE_EVENTS,pd:SAMPLE_PD,competitions:SAMPLE_COMPETITIONS,followups:SAMPLE_FOLLOWUPS,links:SAMPLE_LINKS,quotes:QUOTES};
-let calCursor=new Date(2026,11,1), calFilter="all", pdFilter="all", query="";
+let calCursor=new Date(2026,11,1), calFilter="all", pdFilter="all", pdSubjectFilter="all", pdCloseFilter="all", pdCloseFrom="", pdCloseTo="", query="";
 function parseCSV(text){const rows=[];let row=[],cur="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(v=>String(v).trim()!==""))}
 
 function parseUKDate(s){
@@ -425,7 +442,7 @@ async function tryLoadSheet(){
     if(!url) continue;
     try{const r=await fetch(url);if(!r.ok)continue;const rows=parseCSV(await r.text());const h=rows[0].map(x=>x.trim().toLowerCase());const out=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||"");return o});
       if(key==="events")DATA.events=out.map(o=>({title:o.title,start:o.start||o.date,end:o.end||o.start||o.date,type:(o.type||"school").toLowerCase(),detail:o.detail||o.notes||""})).filter(x=>x.title);
-      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);const seen=new Set(sheetPD.map(x=>x.title.trim().toLowerCase()));DATA.pd=[...sheetPD,...SAMPLE_PD.filter(x=>!seen.has(x.title.trim().toLowerCase()))];}
+      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);sheetPD.forEach(pdMarkNew);const seen=new Set(sheetPD.map(x=>x.title.trim().toLowerCase()));DATA.pd=[...sheetPD,...SAMPLE_PD.filter(x=>!seen.has(x.title.trim().toLowerCase()))];}
       if(key==="competitions")DATA.competitions=out.map(o=>({title:o.title,org:o.organiser||o.organizer||"",who:o.who||o.eligible||"",focus:o.focus||"",prelim:o.prelim||o["preliminary date"]||"",prelimDetail:o.prelimdetail||o["preliminary"]||"",final:o.final||o["final date"]||"",finalDetail:o.finaldetail||o.final||"",team:o.team||"",prizes:o.prizes||"",followup:o.followup||o["follow up"]||"",link:o.link||"#",note:o.note||""})).filter(x=>x.title);
       if(key==="followups")DATA.followups=out.map(o=>({task:o.task,owner:o.owner||"",due:o.due||o["due date"]||"",by:o.by||o["assigned by"]||"",status:o.status||"Open"})).filter(x=>x.task);
       if(key==="quicklinks")DATA.links=out.map(o=>({label:o.label||o.title,note:o.note||"",url:o.url||o.link||"#"})).filter(x=>x.label);
@@ -445,7 +462,7 @@ function renderToday(){
   const closing=DATA.pd.filter(p=>{const n=daysLeft(p.close);return n!==null&&n>=0&&n<=7}).length;
   $("#closingPill").textContent=closing+" closing soon";
   const cards=[];
-  DATA.pd.filter(p=>daysLeft(p.close)!==null&&daysLeft(p.close)>=0).sort((a,b)=>a.close.localeCompare(b.close)).slice(0,2).forEach(p=>cards.push(`<div class="card">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)} • Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`));
+  DATA.pd.filter(p=>daysLeft(p.close)!==null&&daysLeft(p.close)>=0).sort((a,b)=>a.close.localeCompare(b.close)).slice(0,2).forEach(p=>cards.push(`<div class="card">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)} • Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`));
   const ev=DATA.events.filter(e=>todayStr>=e.start&&todayStr<=e.end);
   cards.push(`<div class="card"><span class="tag green">SCHOOL</span><h3>${ev.length?esc(ev.map(e=>e.title).join(" • ")):"Term 1 Assessment"}</h3><p>${ev.length?esc(ev[0].detail||""):"1–14 Dec: Term 1 Assessment. GCE Term 1 Assessment 7–11 Dec."}</p></div>`);
   const comp=DATA.competitions[0];
@@ -483,10 +500,45 @@ function renderWeek(){
   $$("#weekGrid .day").forEach(el=>el.onclick=()=>{$$("#weekGrid .day").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");const ds=el.dataset.date;const items=weekItems(ds);$("#weekDetail").innerHTML=`<h4 style="margin:0 0 6px">${fmt(ds)}</h4>`+(items.length?items.map(x=>`<p style="margin:4px 0">• ${esc(x.t)}</p>`).join(""):"<p>Nothing on this day.</p>")});
   const todayEl=g.querySelector(`[data-date="${todayStr}"]`); if(todayEl) todayEl.click();
 }
+function pdSubject(p){
+  const t=(p.title||"").toLowerCase(), c=p.cat||"";
+  if(c==="AI"||c==="IT") return "AI / IT";
+  if(c==="Green") return "Green / Environmental";
+  if(c==="National Security") return "National Security";
+  if(/national security|basic law|constitution/.test(t)) return "National Security";
+  if(/carbon neutrality|sustainable development|climate change/.test(t)) return "Green / Environmental";
+  if(/physics|physical|relativity|astronom/.test(t)) return "Physics";
+  if(/chem/.test(t)) return "Chemistry";
+  if(/biolog|living systems|biodiversity/.test(t)) return "Biology";
+  if(/integrated science|science education key learning area|secondary science|experimental skills/.test(t)) return "Integrated Science";
+  if(c==="STEAM") return "STEAM";
+  return "Other";
+}
+function pdCloseMatch(p){
+  if(pdCloseFilter==="all") return true;
+  if(!p.close) return false;
+  if(pdCloseFilter==="custom"){ if(pdCloseFrom&&p.close<pdCloseFrom) return false; if(pdCloseTo&&p.close>pdCloseTo) return false; return true; }
+  const now=new Date();
+  const dsOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const add=n=>{const x=new Date(mon); x.setDate(mon.getDate()+n); return dsOf(x)};
+  if(pdCloseFilter==="week") return p.close>=dsOf(mon)&&p.close<=add(6);
+  if(pdCloseFilter==="nextweek") return p.close>=add(7)&&p.close<=add(13);
+  if(pdCloseFilter==="month") return p.close.slice(0,7)===dsOf(now).slice(0,7);
+  return true;
+}
+function renderPdSubjects(){
+  const el=$("#pdSubjects"); if(!el) return;
+  const counts={}; DATA.pd.forEach(p=>{const s=pdSubject(p); counts[s]=(counts[s]||0)+1});
+  const order=["Physics","Chemistry","Biology","Integrated Science","AI / IT","Green / Environmental","National Security","STEAM","Other"];
+  if(pdSubjectFilter!=="all"&&!counts[pdSubjectFilter]) pdSubjectFilter="all";
+  el.innerHTML=`<span class="flabel">Subject</span><button data-s="all" class="${pdSubjectFilter==="all"?"active":""}">All subjects (${DATA.pd.length})</button>`+order.filter(s=>counts[s]).map(s=>`<button data-s="${s}" class="${pdSubjectFilter===s?"active":""}">${s} (${counts[s]})</button>`).join("");
+  $$("#pdSubjects button").forEach(b=>b.onclick=()=>{pdSubjectFilter=b.dataset.s; renderPD()});
+}
 function renderPD(){
-  const l=$("#pdSheetLink"); if(l){ if(PD_SHEET_URL){ l.style.display="inline-block"; l.href=PD_SHEET_URL; } else { l.style.display="none"; } }
-  const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
-  $("#pdGrid").innerHTML=list.map(p=>`<div class="card">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}<br>Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
+  renderPdSubjects();
+  const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
+  $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a></div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
   $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a></div>`).join("")||"<p>No competitions yet.</p>";
@@ -535,6 +587,9 @@ function renderTodo(){
 function showView(v){$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));window.scrollTo({top:0,behavior:"smooth"});if(v==="calendar")renderCal();if(v==="todo")renderTodo()}
 $$(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 $$("#pdFilters button").forEach(b=>b.onclick=()=>{pdFilter=b.dataset.f;$$("#pdFilters button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
+$$("#pdClosing button").forEach(b=>b.onclick=()=>{pdCloseFilter=b.dataset.c;pdCloseFrom="";pdCloseTo="";$("#pdFrom").value="";$("#pdTo").value="";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
+const pdDateChange=()=>{pdCloseFrom=$("#pdFrom").value;pdCloseTo=$("#pdTo").value;pdCloseFilter=(pdCloseFrom||pdCloseTo)?"custom":"all";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",pdCloseFilter!=="custom"&&x.dataset.c===pdCloseFilter));renderPD()};
+$("#pdFrom").onchange=pdDateChange;$("#pdTo").onchange=pdDateChange;
 $$("#calFilters button").forEach(b=>b.onclick=()=>{calFilter=b.dataset.f;$$("#calFilters button").forEach(x=>x.classList.toggle("active",x===b));renderCal()});
 $("#prevMonth").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCal()};
 $("#nextMonth").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCal()};
