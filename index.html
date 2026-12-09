@@ -180,7 +180,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
 <div class="chips" id="pdFilters"><span class="flabel">Category</span><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
 <div class="chips" id="pdSubjects"></div>
-<div class="chips" id="pdClosing"><span class="flabel">Closing</span><button class="active" data-c="all">All dates</button><button data-c="week">Closing this week</button><button data-c="nextweek">Closing next week</button><button data-c="month">Closing this month</button><input type="date" id="pdFrom" title="Closing on or after"><span style="align-self:center">–</span><input type="date" id="pdTo" title="Closing on or before"></div>
+<div class="chips" id="pdClosing"><span class="flabel">Closing</span><button class="active" data-c="all">All dates</button><button data-c="week">Closing this week</button><button data-c="nextweek">Closing next week</button><button data-c="month">Closing this month</button><button id="pdShowClosedBtn">Show closed</button><input type="date" id="pdFrom" title="Closing on or after"><span style="align-self:center">–</span><input type="date" id="pdTo" title="Closing on or before"></div>
 <div class="pdlist" id="pdGrid"></div>
 </section>
 
@@ -311,6 +311,7 @@ const daysLeft=d=>{if(!d)return null;return Math.round((new Date(d+"T00:00:00")-
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let DATA={events:SAMPLE_EVENTS,pd:SAMPLE_PD,competitions:SAMPLE_COMPETITIONS,followups:SAMPLE_FOLLOWUPS,links:SAMPLE_LINKS,quotes:QUOTES};
 let calCursor=new Date(2026,11,1), calFilter="all", pdFilter="all", pdSubjectFilter="all", pdCloseFilter="all", pdCloseFrom="", pdCloseTo="", query="";
+let pdShowClosed=false;
 function parseCSV(text){const rows=[];let row=[],cur="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(v=>String(v).trim()!==""))}
 
 function parseUKDate(s){
@@ -414,6 +415,7 @@ function pdSubject(p){
   if(c==="STEAM") return "STEAM";
   return "Other";
 }
+function pdIsOpen(p){const n=daysLeft(p.close); return n===null||n>=0;}
 function pdCloseMatch(p){
   if(pdCloseFilter==="all") return true;
   if(!p.close) return false;
@@ -429,15 +431,15 @@ function pdCloseMatch(p){
 }
 function renderPdSubjects(){
   const el=$("#pdSubjects"); if(!el) return;
-  const counts={}; DATA.pd.forEach(p=>{const s=pdSubject(p); counts[s]=(counts[s]||0)+1});
+  const counts={}; DATA.pd.filter(p=>pdShowClosed||pdIsOpen(p)).forEach(p=>{const s=pdSubject(p); counts[s]=(counts[s]||0)+1});
   const order=["Physics","Chemistry","Biology","Integrated Science","AI / IT","Green / Environmental","National Security","STEAM","Other"];
   if(pdSubjectFilter!=="all"&&!counts[pdSubjectFilter]) pdSubjectFilter="all";
-  el.innerHTML=`<span class="flabel">Subject</span><button data-s="all" class="${pdSubjectFilter==="all"?"active":""}">All subjects (${DATA.pd.length})</button>`+order.filter(s=>counts[s]).map(s=>`<button data-s="${s}" class="${pdSubjectFilter===s?"active":""}">${s} (${counts[s]})</button>`).join("");
+  el.innerHTML=`<span class="flabel">Subject</span><button data-s="all" class="${pdSubjectFilter==="all"?"active":""}">All subjects (${DATA.pd.filter(p=>pdShowClosed||pdIsOpen(p)).length})</button>`+order.filter(s=>counts[s]).map(s=>`<button data-s="${s}" class="${pdSubjectFilter===s?"active":""}">${s} (${counts[s]})</button>`).join("");
   $$("#pdSubjects button").forEach(b=>b.onclick=()=>{pdSubjectFilter=b.dataset.s; renderPD()});
 }
 function renderPD(){
   renderPdSubjects();
-  const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
+  const list=DATA.pd.filter(p=>(pdShowClosed||pdIsOpen(p))&&(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
   $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div>${/^https?:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a>`:`<span class="hint">No apply link yet</span>`}</div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
@@ -488,6 +490,7 @@ function showView(v){$$(".nav button").forEach(b=>b.classList.toggle("active",b.
 $$(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 $$("#pdFilters button").forEach(b=>b.onclick=()=>{pdFilter=b.dataset.f;$$("#pdFilters button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
 $$("#pdClosing button").forEach(b=>b.onclick=()=>{pdCloseFilter=b.dataset.c;pdCloseFrom="";pdCloseTo="";$("#pdFrom").value="";$("#pdTo").value="";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
+const pdShowClosedBtn=$("#pdShowClosedBtn"); if(pdShowClosedBtn) pdShowClosedBtn.onclick=()=>{pdShowClosed=!pdShowClosed; pdShowClosedBtn.textContent=pdShowClosed?"Hide closed":"Show closed"; pdShowClosedBtn.classList.toggle("active",pdShowClosed); renderPD()};
 const pdDateChange=()=>{pdCloseFrom=$("#pdFrom").value;pdCloseTo=$("#pdTo").value;pdCloseFilter=(pdCloseFrom||pdCloseTo)?"custom":"all";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",pdCloseFilter!=="custom"&&x.dataset.c===pdCloseFilter));renderPD()};
 $("#pdFrom").onchange=pdDateChange;$("#pdTo").onchange=pdDateChange;
 $$("#calFilters button").forEach(b=>b.onclick=()=>{calFilter=b.dataset.f;$$("#calFilters button").forEach(x=>x.classList.toggle("active",x===b));renderCal()});
