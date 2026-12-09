@@ -294,116 +294,16 @@ const SHEET_CSV = { events:"https://docs.google.com/spreadsheets/d/1VWdORvSZ8JF7
 /* Paste the normal Google Sheet link here to show a "Review latest PD" button on the PD page, e.g. "https://docs.google.com/spreadsheets/d/...." */
 const PD_SHEET_URL = "https://docs.google.com/spreadsheets/d/1VWdORvSZ8JF7DO3vlZKGYTLUk8YzfDAu5hPjPZQ2IsI/edit?gid=771273241#gid=771273241";
 
-/* ===== SAMPLE DATA — replace by editing the Sheet, not this file ===== */
-const SAMPLE_EVENTS = [
- {title:"Term 1 Assessment", start:"2026-12-01", end:"2026-12-14", type:"school", detail:"Whole school. GCE Term 1 Assessment 7–11 Dec."},
- {title:"GCE Term 1 Assessment (Upper)", start:"2026-12-07", end:"2026-12-11", type:"school", detail:"GCE Upper classes."},
- {title:"Term 1 Assessment Evaluation", start:"2026-12-15", end:"2026-12-21", type:"school", detail:"Evaluation week."},
- {title:"Christmas Celebration", start:"2026-12-22", end:"2026-12-22", type:"school", detail:"22 Dec."},
- {title:"Christmas Holiday", start:"2026-12-23", end:"2027-01-02", type:"school", detail:"No school."},
- {title:"Term 2 Starts", start:"2027-01-04", end:"2027-01-04", type:"school", detail:"Term 2 begins."},
- {title:"Humanities Week", start:"2027-01-11", end:"2027-01-15", type:"school", detail:"11–15 Jan."},
- {title:"Aquatic Meet (SS)", start:"2027-01-20", end:"2027-01-20", type:"school", detail:"Secondary school aquatic meet."},
- {title:"HKDSE Mock Assessment", start:"2027-01-25", end:"2027-02-18", type:"school", detail:"25 Jan – 18 Feb. 19 Feb as back-up."},
- {title:"STEAM Week", start:"2027-03-01", end:"2027-03-05", type:"school", detail:"1–5 Mar — the big Science week. Also HKDSE Mock Evaluation."},
- {title:"Term 2 Uniform Test", start:"2027-03-15", end:"2027-03-19", type:"school", detail:"15–19 Mar. GCE Mock Assessment same week."},
- {title:"Term 2 Assessment", start:"2027-05-24", end:"2027-06-04", type:"school", detail:"24 May – 4 Jun."},
- {title:"PBL Showcase Day", start:"2027-07-03", end:"2027-07-03", type:"school", detail:"3 Jul."},
- {title:"HKDSE Results Release", start:"2027-07-14", end:"2027-07-14", type:"school", detail:"14 Jul. Summer holiday 14 Jul – 31 Aug."}
-];
-const SAMPLE_PD = [
- {title:"JNFSC STEAM Lecture 2: Fire Protection Engineering", cat:"STEAM", org:"HKEDB", event:"2026-12-09", close:"2026-12-04", mode:"Face-to-face", link:"#"},
- {title:"ECC STEAM x AI: Climate Change and Innovative Teaching", cat:"AI", org:"HKEDB", event:"", close:"2026-12-07", mode:"Online", link:"#"},
- {title:"Enriching Knowledge for Chemistry: Antibody Conjugation", cat:"Science", org:"HKEDB", event:"", close:"2027-01-06", mode:"", link:"#"},
- {title:"Achieving Carbon Neutrality (1): Biodiversity Conservation and National Security Education", cat:"Science", org:"HKEDB", event:"", close:"2027-01-04", mode:"", link:"#"},
- {title:"Certificate in PDP on Experimental Skills for Secondary Science Education", cat:"Science", org:"HKEDB", event:"2027-06-01", close:"2027-05-31", mode:"", link:"#"}
-];
+/* ===== NO SAMPLE DATA (Wayne, 2026-12-09) — the site shows ONLY the Science Hub Info Sheet. If the Sheet cannot load, sections show empty, never placeholder data. ===== */
+const SAMPLE_EVENTS = [];
+const SAMPLE_PD = [];
 function pdMarkNew(p){if(p&&/\(new\)/i.test(p.title||"")){p.new=true;p.title=p.title.replace(/\s*\(new\)/ig," ").replace(/\s+/g," ").trim()}return p}
 SAMPLE_PD.forEach(pdMarkNew);
-const SAMPLE_COMPETITIONS = [
- {title:"PolyU SCIENCE Young Talents Competition 2027", org:"Faculty of Science, The Hong Kong Polytechnic University (PolyU)", who:"Secondary 4–5 / Grade 10–11 students (2026/27)", focus:"Biology and Food Science, Chemistry, and Physics", prelim:"2027-01-30", prelimDetail:"Preliminary Round — Sat 30 Jan 2027, MCQ to test theoretical knowledge, at PolyU campus", final:"2027-04-17", finalDetail:"Final Competition & Awards Presentation Ceremony — Sat 17 Apr 2027, fun & challenging experiments/tasks at PolyU campus and laboratories", team:"Each school may nominate up to ONE team of 3–4 students, accompanied by 1 teacher advisor", prizes:"Attractive cash rewards for the top 10 winning teams", followup:"Christopher Liu", link:"#", note:"Follow up by Christopher Liu. Confirm team nomination well before 30 Jan 2027."}
-];
-const SAMPLE_FOLLOWUPS = [
- {task:"Input daily marks to eClass (before 13:00)", owner:"All Science — G7–10, G11 DSE", due:"2026-12-07", by:"Panel head", status:"Open"},
- {task:"PolyU SCIENCE Young Talents Competition 2027 — confirm team nomination (3–4 students, S4–5) and teacher advisor", owner:"Christopher Liu", due:"2027-01-15", by:"Panel head", status:"Open"},
- {task:"Confirm STEAM Week 1–5 Mar plan with panel", owner:"Musee", due:"2027-02-01", by:"Panel head", status:"Open"},
- {task:"Deadline of Marks and Subject Remarks submission to eClass (before 13:00)", owner:"All Science", due:"2026-12-22", by:"Panel head", status:"Open"}
-];
-const SAMPLE_LINKS = [
- {label:"G7, G8 and G9 Marksheets", note:"Google Sheet • Google login required • Add URL in Sheet > QuickLinks", url:"#"},
- {label:"G10 – G12 Marksheets", note:"Google Sheet • Google login required • Add URL in Sheet > QuickLinks", url:"#"},
- {label:"PH, CM and BO Practical Plans", note:"Google Drive • Add URL in Sheet > QuickLinks", url:"#"},
- {label:"Science Documents", note:"Assessment policy • Science inventory • Google Drive", url:"#"},
- {label:"Activity Log", note:"Google Sheet / Form • Add URL in Sheet > QuickLinks", url:"#"},
- {label:"Common Forms", note:"Google Drive • Add URL in Sheet > QuickLinks", url:"#"}
-];
+const SAMPLE_COMPETITIONS = [];
+const SAMPLE_FOLLOWUPS = [];
+const SAMPLE_LINKS = [];
 
-const QUOTES = [
-"Education is not the filling of a pail, but the lighting of a fire. — W. B. Yeats",
-"教育不是注滿一桶水，而是點燃一把火。 — 葉慈",
-"Every child deserves a champion. — Rita Pierson",
-"學而不思則罔，思而不學則殆。 — 孔子",
-"Science is a way of thinking much more than a body of knowledge. — Carl Sagan",
-"教學是一場溫柔而堅定的陪伴。",
-"The best teachers teach from the heart, not from the book.",
-"Tell me and I forget. Teach me and I remember. Involve me and I learn. — Benjamin Franklin",
-"學而時習之，不亦說乎。 — 孔子",
-"There is no substitute for hard work. — Thomas Edison",
-"Education is the most powerful weapon which you can use to change the world. — Nelson Mandela",
-"十年樹木，百年樹人。",
-"A good teacher can inspire hope, ignite the imagination, and instill a love of learning. — Brad Henry",
-"因材施教。 — 孔子",
-"The art of teaching is the art of assisting discovery. — Mark Van Doren",
-"路漫漫其修遠兮，吾將上下而求索。 — 屈原",
-"Curiosity is the wick in the candle of learning. — William Arthur Ward",
-"不積跬步，無以至千里。 — 荀子",
-"To teach is to learn twice. — Joseph Joubert",
-"千里之行，始於足下。 — 老子",
-"Science knows no country, because knowledge belongs to humanity. — Louis Pasteur",
-"博學之，審問之，慎思之，明辨之，篤行之。 — 《禮記》",
-"The important thing is not to stop questioning. — Albert Einstein",
-"有教無類。 — 孔子",
-"Learning is a treasure that will follow its owner everywhere. — Chinese proverb",
-"溫故而知新，可以為師矣。 — 孔子",
-"Imagination is more important than knowledge. — Albert Einstein",
-"山重水複疑無路，柳暗花明又一村。 — 陸游",
-"Every student can learn, just not on the same day, or in the same way. — George Evans",
-"三人行，必有我師焉。 — 孔子",
-"The future belongs to those who believe in the beauty of their dreams. — Eleanor Roosevelt",
-"海納百川，有容乃大。",
-"Research is to see what everybody else has seen, and to think what nobody else has thought. — Albert Szent-Györgyi",
-"知之者不如好之者，好之者不如樂之者。 — 孔子",
-"A teacher affects eternity; he can never tell where his influence stops. — Henry Adams",
-"玉不琢，不成器；人不學，不知道。 — 《禮記》",
-"Do not wait to strike till the iron is hot, but make it hot by striking. — William Butler Yeats",
-"失敗乃成功之母。",
-"The only way to do great work is to love what you do. — Steve Jobs",
-"書山有路勤為徑，學海無涯苦作舟。",
-"Be the change that you wish to see in the world. — Mahatma Gandhi",
-"紙上得來終覺淺，絕知此事要躬行。 — 陸游",
-"Success is not final, failure is not fatal: it is the courage to continue that counts. — Winston Churchill",
-"業精於勤，荒於嬉；行成於思，毀於隨。 — 韓愈",
-"Science is organised knowledge. Wisdom is organised life. — Immanuel Kant",
-"寶劍鋒從磨礪出，梅花香自苦寒來。",
-"Kind words can be short and easy to speak, but their echoes are truly endless. — Mother Teresa",
-"學如逆水行舟，不進則退。",
-"The mind is not a vessel to be filled, but a fire to be kindled. — Plutarch",
-"滴水穿石，非一日之功。",
-"Whatever you do, do it well. — Walt Disney",
-"天生我材必有用。 — 李白",
-"Education breeds confidence. Confidence breeds hope. Hope breeds peace. — Confucius",
-"一日之計在於晨，一年之計在於春。",
-"Look up at the stars and not down at your feet. — Stephen Hawking",
-"不經一番寒徹骨，怎得梅花撲鼻香。",
-"The greatest glory in living lies not in never falling, but in rising every time we fall. — Nelson Mandela",
-"行百里者半九十。",
-"Teachers open the door, but you must enter by yourself. — Chinese proverb",
-"欲窮千里目，更上一層樓。 — 王之渙",
-"Hope is the thing with feathers that perches in the soul. — Emily Dickinson",
-"世上無難事，只怕有心人。",
-"An investment in knowledge pays the best interest. — Benjamin Franklin",
-"春種一粒粟，秋收萬顆子。 — 李紳"
-];
+const QUOTES = [];
 /* ===== HELPERS ===== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fmt=d=>{if(!d)return"";const x=new Date(d+"T00:00:00");return isNaN(x)?d:x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
@@ -442,7 +342,7 @@ async function tryLoadSheet(){
     if(!url) continue;
     try{const r=await fetch(url);if(!r.ok)continue;const rows=parseCSV(await r.text());const h=rows[0].map(x=>x.trim().toLowerCase());const out=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||"");return o});
       if(key==="events")DATA.events=out.map(o=>({title:o.title,start:o.start||o.date,end:o.end||o.start||o.date,type:(o.type||"school").toLowerCase(),detail:o.detail||o.notes||""})).filter(x=>x.title);
-      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);sheetPD.forEach(pdMarkNew);const seen=new Set(sheetPD.map(x=>x.title.trim().toLowerCase()));DATA.pd=[...sheetPD,...SAMPLE_PD.filter(x=>!seen.has(x.title.trim().toLowerCase()))];}
+      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);sheetPD.forEach(pdMarkNew);DATA.pd=sheetPD;}
       if(key==="competitions")DATA.competitions=out.map(o=>({title:o.title,org:o.organiser||o.organizer||"",who:o.who||o.eligible||"",focus:o.focus||"",prelim:o.prelim||o["preliminary date"]||"",prelimDetail:o.prelimdetail||o["preliminary"]||"",final:o.final||o["final date"]||"",finalDetail:o.finaldetail||o.final||"",team:o.team||"",prizes:o.prizes||"",followup:o.followup||o["follow up"]||"",link:o.link||"#",note:o.note||""})).filter(x=>x.title);
       if(key==="followups"){const hasHdr=h.includes("task");const src=hasHdr?out.map(o=>({task:o.task,owner:o.owner||"",due:o.due||o["due date"]||"",by:o.by||o["assigned by"]||"",status:o.status||"Open"})):rows.map(r=>({task:r[0]||"",owner:r[1]||"",due:r[2]||"",by:r[3]||"",status:r[4]||"Open"}));DATA.followups=src.filter(x=>x.task&&!/^(false|true)$/i.test(String(x.task).trim()));}
       if(key==="quicklinks")DATA.links=out.map(o=>{const u=String(o.url||o.link||"").trim();return {label:o.label||o.title,note:o.note||"",url:/^https?:\/\//.test(u)?u:"#"}}).filter(x=>x.label);
@@ -538,13 +438,13 @@ function renderPdSubjects(){
 function renderPD(){
   renderPdSubjects();
   const list=DATA.pd.filter(p=>(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
-  $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a></div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
+  $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div>${/^https?:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a>`:`<span class="hint">No apply link yet</span>`}</div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
-  $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a></div>`).join("")||"<p>No competitions yet.</p>";
+  $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p>${/^https?:\/\//.test(c.link||"")?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a>`:`<p class="hint">No info link yet</p>`}</div>`).join("")||"<p>No competitions yet.</p>";
 }
 function renderLinks(){
-  $("#linksList").innerHTML=DATA.links.filter(l=>match(query,l.label,l.note)).map(l=>`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.label)} →</b><small>${esc(l.note||"")}</small></a>`).join("");
+  $("#linksList").innerHTML=DATA.links.filter(l=>match(query,l.label,l.note)).map(l=>/^https?:\/\//.test(l.url||"")?`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.label)} →</b><small>${esc(l.note||"")}</small></a>`:`<div class="linkrow"><b>${esc(l.label)}</b><small>${esc(l.note||"")} \u2022 Link not yet added</small></div>`).join("");
 }
 function eventsOn(dateStr){return DATA.events.filter(e=>dateStr>=e.start&&dateStr<=e.end&&(calFilter==="all"||e.type===calFilter))}
 function renderCal(){
@@ -601,6 +501,7 @@ $("#addTask").onclick=()=>{const t=$("#newTask").value.trim();if(!t)return;const
 let quoteIdx = 0, quoteTimer = null;
 function renderQuotes(){
   const qs = DATA.quotes.length ? DATA.quotes : QUOTES;
+  if(!qs.length){const el0=$("#marqueeText"); if(el0) el0.textContent=""; if(quoteTimer) clearInterval(quoteTimer); return;}
   const day = Math.floor(Date.now()/86400000);
   quoteIdx = day % qs.length;
   const el = $("#marqueeText"); if(!el) return;
@@ -610,6 +511,7 @@ function renderQuotes(){
   if(quoteTimer) clearInterval(quoteTimer);
   quoteTimer = setInterval(()=>{
     const qs2 = DATA.quotes.length ? DATA.quotes : QUOTES;
+    if(!qs2.length) return;
     const el2 = $("#marqueeText"); if(!el2) return;
     el2.classList.add("out");
     setTimeout(()=>{
@@ -622,13 +524,13 @@ function renderQuotes(){
 }
 /* ===== SHEET CACHE (stale-while-revalidate: instant first paint from the last
    successful sheet load, then a background refresh in the same session) ===== */
-const SHEET_CACHE_KEY="hub_sheet_cache_v1";
+const SHEET_CACHE_KEY="hub_sheet_cache_v2";
 const SHEET_CACHE_KEYS=["events","pd","competitions","followups","links","quotes"];
 function saveSheetCache(){
   try{
     const snap={};
     for(const k of SHEET_CACHE_KEYS) snap[k]=DATA[k];
-    localStorage.setItem(SHEET_CACHE_KEY,JSON.stringify({v:1,ts:Date.now(),data:snap}));
+    localStorage.setItem(SHEET_CACHE_KEY,JSON.stringify({v:2,ts:Date.now(),data:snap}));
   }catch(e){/* cache is best-effort only (private mode / quota) */}
 }
 function loadSheetCache(){
@@ -636,7 +538,7 @@ function loadSheetCache(){
     const raw=localStorage.getItem(SHEET_CACHE_KEY);
     if(!raw) return false;
     const c=JSON.parse(raw);
-    if(!c||c.v!==1||!c.data||typeof c.data!=="object") return false;
+    if(!c||c.v!==2||!c.data||typeof c.data!=="object") return false;
     let any=false;
     for(const k of SHEET_CACHE_KEYS){
       if(Array.isArray(c.data[k])){ DATA[k]=c.data[k]; any=true; }
