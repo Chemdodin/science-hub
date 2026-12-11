@@ -180,6 +180,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 
 <section class="view" id="view-pd">
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
+<p class="hint" style="margin:6px 0">150-hour CPD per 3-year cycle: <b>30h Digital Education</b> (from 2026/27) · <b>30h</b> across Professional Roles, Values &amp; Conduct and Local, National &amp; International Education Issues (≥6h each) · the rest counts toward the 150h total. Each course is tagged with the bucket it counts toward.</p>
 <div class="chips" id="pdFilters"><span class="flabel">Category</span><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
 <div class="chips" id="pdSubjects"></div>
 <div class="chips" id="pdClosing"><span class="flabel">Closing</span><button class="active" data-c="all">All dates</button><button data-c="week">Closing this week</button><button data-c="nextweek">Closing next week</button><button data-c="month">Closing this month</button><button id="pdShowClosedBtn">Show closed</button><input type="date" id="pdFrom" title="Closing on or after"><span style="align-self:center">–</span><input type="date" id="pdTo" title="Closing on or before"></div>
@@ -339,13 +340,27 @@ function pdCat(s){
   if(s.includes("information technology")||s.includes("computer")) return "IT";
   return "Science";
 }
+/* CPD 150-hour rule (EDB, per 3-year cycle): 30h Digital Education (from 2026/27);
+   30h across "Teachers' Professional Roles, Values & Conduct" and "Local, National &
+   International Education Issues" (at least 6h each); the rest counts toward the 150h total.
+   cpdArea() reads the Sheet's "CPD Area" column when present, otherwise derives it
+   from the course category/title so badges work for any PD source. */
+function cpdArea(p){
+  const v=String(p.cpd||"").trim();
+  if(v) return v;
+  const t=((p.title||"")+" "+(p.cat||"")).toLowerCase();
+  if(p.cat==="National Security"||/constitution|basic law|citizenship|national security|carbon neutral|sustainable development|values education/.test(t)) return "National & International Issues";
+  if(p.cat==="AI"||p.cat==="IT"||/\bai\b|artificial intelligence|digital education|generative ai|micro:bit|3d model|vibe coding|human-ai|information literacy|media and information/.test(t)) return "Digital Education";
+  return "Subject-based";
+}
+function cpdTag(p){const a=cpdArea(p);const cls=a==="Digital Education"?"blue":a==="National & International Issues"?"orange":"grey";const lbl=a==="Digital Education"?"Digital Education · 30h":a==="National & International Issues"?"National & Intl Issues · 30h":"Subject · 150h total";return `<span class="tag ${cls}">${esc(lbl)}</span>`}
 async function tryLoadSheet(){
   let sheetLoaded=false;
   for(const [key,url] of Object.entries(SHEET_CSV)){
     if(!url) continue;
     try{const r=await fetch(url);if(!r.ok)continue;const rows=parseCSV(await r.text());const h=rows[0].map(x=>x.trim().toLowerCase());const out=rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]||"");return o});
       if(key==="events")DATA.events=out.map(o=>({title:o.title,start:o.start||o.date,end:o.end||o.start||o.date,type:(o.type||"school").toLowerCase(),detail:o.detail||o.notes||""})).filter(x=>x.title);
-      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);sheetPD.forEach(pdMarkNew);DATA.pd=sheetPD;}
+      if(key==="pd"){const sheetPD=out.map(o=>{const rawClose=o.close||o["closing date"]||o["application status / deadline"]||"";const rawEvent=o.event||o["event date"]||o["course dates"]||"";const ref=o.link||o["apply link"]||o["search reference"]||"";return {title:o.title||o["course title"]||"",cat:o.category||o.cat||pdCat(o["subject / category"]||""),cpd:o["cpd area"]||"",org:(o.organiser||o.organizer||"HKEDB")+(o["course id"]?" • "+o["course id"]:""),event:parseUKDate(rawEvent),close:lastUKDate(rawClose)||parseUKDate(rawClose),mode:(o.mode||o["mode / venue"]||"").replace(/\s*\(full\)/i,""),full:/\(full\)/i.test(o.mode||o["mode / venue"]||""),link:/^https?:\/\//.test(String(ref).trim())?String(ref).trim():"#"}}).filter(x=>x.title);sheetPD.forEach(pdMarkNew);DATA.pd=sheetPD;}
       if(key==="competitions")DATA.competitions=out.map(o=>({title:o.title,org:o.organiser||o.organizer||"",who:o.who||o.eligible||"",focus:o.focus||"",prelim:o.prelim||o["preliminary date"]||"",prelimDetail:o.prelimdetail||o["preliminary"]||"",final:o.final||o["final date"]||"",finalDetail:o.finaldetail||o.final||"",team:o.team||"",prizes:o.prizes||"",followup:o.followup||o["follow up"]||"",link:o.link||"#",note:o.note||""})).filter(x=>x.title);
       if(key==="followups"){const hasHdr=h.includes("task");const src=hasHdr?out.map(o=>({task:o.task,owner:o.owner||"",due:o.due||o["due date"]||"",by:o.by||o["assigned by"]||"",status:o.status||"Open"})):rows.map(r=>({task:r[0]||"",owner:r[1]||"",due:r[2]||"",by:r[3]||"",status:r[4]||"Open"}));DATA.followups=src.filter(x=>x.task&&!/^(false|true)$/i.test(String(x.task).trim()));}
       if(key==="quicklinks")DATA.links=out.map(o=>{const u=String(o.url||o.link||"").trim();return {label:o.label||o.title,note:o.note||"",url:/^https?:\/\//.test(u)?u:"#"}}).filter(x=>x.label);
@@ -365,7 +380,7 @@ function renderToday(){
   const closing=DATA.pd.filter(p=>{const n=daysLeft(p.close);return n!==null&&n>=0&&n<=7}).length;
   $("#closingPill").textContent=closing+" closing soon";
   const cards=[];
-  DATA.pd.filter(p=>daysLeft(p.close)!==null&&daysLeft(p.close)>=0).sort((a,b)=>a.close.localeCompare(b.close)).slice(0,2).forEach(p=>cards.push(`<div class="card">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p>${esc(p.org)} • Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`));
+  DATA.pd.filter(p=>daysLeft(p.close)!==null&&daysLeft(p.close)>=0).sort((a,b)=>a.close.localeCompare(b.close)).slice(0,2).forEach(p=>cards.push(`<div class="card">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span>${cpdTag(p)}<h3>${esc(p.title)}</h3><p>${esc(p.org)} • Closes ${fmt(p.close)}${p.event?` • Event ${fmt(p.event)}`:""}</p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply →</a></div>`));
   const ev=DATA.events.filter(e=>todayStr>=e.start&&todayStr<=e.end);
   cards.push(`<div class="card"><span class="tag green">SCHOOL</span><h3>${ev.length?esc(ev.map(e=>e.title).join(" • ")):"Term 1 Assessment"}</h3><p>${ev.length?esc(ev[0].detail||""):"1–14 Dec: Term 1 Assessment. GCE Term 1 Assessment 7–11 Dec."}</p></div>`);
   const comp=DATA.competitions[0];
@@ -442,7 +457,7 @@ function renderPdSubjects(){
 function renderPD(){
   renderPdSubjects();
   const list=DATA.pd.filter(p=>(pdShowClosed||pdIsOpen(p))&&(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
-  $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span><h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div>${/^https?:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a>`:`<span class="hint">No apply link yet</span>`}</div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
+  $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span>${cpdTag(p)}<h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div>${/^https?:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a>`:`<span class="hint">No apply link yet</span>`}</div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
   $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p>${/^https?:\/\//.test(c.link||"")?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a>`:`<p class="hint">No info link yet</p>`}</div>`).join("")||"<p>No competitions yet.</p>";
