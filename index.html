@@ -97,8 +97,11 @@ a{color:var(--teal)}
 .wk-none{color:var(--muted)}
 .days.week .day.today .wk-more,.days.week .day.today .wk-none{color:rgba(255,255,255,.85)}
 .days.week .day.today .wk-dot{box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-.linkrow{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;text-decoration:none;color:var(--ink)}
-.linkrow b{font-size:14px}.linkrow small{display:block;color:var(--muted);margin-top:3px;font-size:12px;line-height:1.5}
+#linksList{display:flex;flex-direction:column;gap:6px}
+.linkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:700}
+.linkrow:hover{border-color:var(--teal)}
+.linkrow .arr{color:var(--teal);font-weight:800}
+.linkrow.muted{color:var(--muted);font-weight:600;background:transparent}
 .todo{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #FFF0D6;font-size:14px;line-height:1.5}
 .todo input[type=checkbox]{width:18px;height:18px;margin-top:2px}
 .todo .done{ text-decoration:line-through;color:var(--muted)}
@@ -514,7 +517,7 @@ function renderComp(){
   $("#compGrid").innerHTML=DATA.competitions.filter(c=>match(query,c.title,c.org,c.focus)).map(c=>`<div class="card"><span class="tag blue">COMPETITION</span><span class="tag orange">PRELIM ${fmt(c.prelim)}</span><h3>${esc(c.title)}</h3><p><b>Organiser:</b> ${esc(c.org)}<br><b>Who:</b> ${esc(c.who)}<br><b>Focus:</b> ${esc(c.focus)}<br><b>Team:</b> ${esc(c.team)}<br><b>Prizes:</b> ${esc(c.prizes)}</p><p><b>Preliminary:</b> ${esc(c.prelimDetail||fmt(c.prelim))}<br><b>Final:</b> ${esc(c.finalDetail||fmt(c.final))}</p>${c.note?`<p><b>Note:</b> ${esc(c.note)}</p>`:""}<p><b>Follow up by:</b> ${esc(c.followup||"—")}</p>${/^https?:\/\//.test(c.link||"")?`<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">More info / entry →</a>`:`<p class="hint">No info link yet</p>`}</div>`).join("")||"<p>No competitions yet.</p>";
 }
 function renderLinks(){
-  $("#linksList").innerHTML=DATA.links.filter(l=>match(query,l.label,l.note)).map(l=>/^https?:\/\//.test(l.url||"")?`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.label)} →</b><small>${esc(l.note||"")}</small></a>`:`<div class="linkrow"><b>${esc(l.label)}</b><small>${esc(l.note||"")} \u2022 Link not yet added</small></div>`).join("");
+  $("#linksList").innerHTML=DATA.links.filter(l=>match(query,l.label,l.note)).map(l=>/^https?:\/\//.test(l.url||"")?`<a class="linkrow" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span class="arr">\u2192</span></a>`:`<div class="linkrow muted"><span>${esc(l.label)}</span></div>`).join("");
 }
 function eventsOn(dateStr){return DATA.events.filter(e=>dateStr>=e.start&&dateStr<=e.end&&(calFilter==="all"||e.type===calFilter))}
 function renderCal(){
