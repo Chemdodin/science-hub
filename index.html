@@ -49,6 +49,19 @@ a{color:var(--teal)}
 .chips button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 .flabel{align-self:center;font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
 .chips input[type=date]{border:1px solid var(--line);background:#fff;padding:6px 8px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink);font-family:inherit}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.dd{position:relative}
+.dd-btn{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-btn.has-sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:8px;min-width:230px;max-height:320px;overflow:auto;display:none}
+.dd.open .dd-panel{display:block}
+.dd-panel label{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4}
+.dd-panel label:hover{background:#FFF6E0}
+.dd-panel label input{width:16px;height:16px;flex-shrink:0}
+.dd-panel .dd-dates{display:flex;gap:6px;align-items:center;padding:8px}
+.dd-panel .dd-dates input[type=date]{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.dd-clear{display:block;width:100%;text-align:left;background:none;border:0;color:var(--teal);font-weight:700;font-size:12px;padding:6px 8px;cursor:pointer}
 .pdlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .pdrow{display:flex;gap:14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
 .pdrow:last-child{border-bottom:0}
@@ -136,6 +149,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 .sidebar h1{font-size:22px}.nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap}
 .sidebar .note{display:none}.main{padding:14px 14px 32px}.grid{grid-template-columns:1fr}.search{min-width:0;width:100%}
 .pdrow{flex-direction:column;align-items:stretch;gap:6px}.pdrow .pd-side{text-align:left;display:flex;gap:12px;align-items:center}.pdrow .pd-close{margin-bottom:0}
+.filters{flex-direction:column}.dd-panel{left:0;right:0;min-width:0}
 }
 </style>
 </head>
@@ -181,9 +195,11 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <section class="view" id="view-pd">
 <h3 style="margin:4px 0">PD &amp; Training — Science, STEAM, IT, AI</h3>
 <p class="hint" style="margin:6px 0">150-hour CPD per 3-year cycle: <b>30h Digital Education</b> (from 2026/27) · <b>30h</b> across Professional Roles, Values &amp; Conduct and Local, National &amp; International Education Issues (≥6h each) · the rest counts toward the 150h total. Each course is tagged with the bucket it counts toward.</p>
-<div class="chips" id="pdFilters"><span class="flabel">Category</span><button class="active" data-f="all">All</button><button data-f="Science">Science</button><button data-f="STEAM">STEAM</button><button data-f="IT">IT</button><button data-f="AI">AI</button></div>
-<div class="chips" id="pdSubjects"></div>
-<div class="chips" id="pdClosing"><span class="flabel">Closing</span><button class="active" data-c="all">All dates</button><button data-c="week">Closing this week</button><button data-c="nextweek">Closing next week</button><button data-c="month">Closing this month</button><button id="pdShowClosedBtn">Show closed</button><input type="date" id="pdFrom" title="Closing on or after"><span style="align-self:center">–</span><input type="date" id="pdTo" title="Closing on or before"></div>
+<div class="filters" id="pdFiltersRow">
+<div class="dd" id="ddCat"><button type="button" class="dd-btn" id="ddCatBtn">Category: All ▾</button><div class="dd-panel" id="ddCatPanel"></div></div>
+<div class="dd" id="ddSubject"><button type="button" class="dd-btn" id="ddSubjectBtn">Subject: All ▾</button><div class="dd-panel" id="ddSubjectPanel"></div></div>
+<div class="dd" id="ddClosing"><button type="button" class="dd-btn" id="ddClosingBtn">Closing: All dates ▾</button><div class="dd-panel" id="ddClosingPanel"><label><input type="checkbox" data-c="week"> Closing this week</label><label><input type="checkbox" data-c="nextweek"> Closing next week</label><label><input type="checkbox" data-c="month"> Closing this month</label><label><input type="checkbox" id="pdShowClosedChk"> Show closed</label><div class="dd-dates"><input type="date" id="pdFrom" title="Closing on or after"><span>–</span><input type="date" id="pdTo" title="Closing on or before"></div><button type="button" class="dd-clear" id="ddClosingClear">Clear closing filters</button></div></div>
+</div>
 <div class="pdlist" id="pdGrid"></div>
 </section>
 
@@ -313,7 +329,7 @@ const fmt=d=>{if(!d)return"";const x=new Date(d+"T00:00:00");return isNaN(x)?d:x
 const daysLeft=d=>{if(!d)return null;return Math.round((new Date(d+"T00:00:00")-new Date(new Date().toDateString()))/86400000)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let DATA={events:SAMPLE_EVENTS,pd:SAMPLE_PD,competitions:SAMPLE_COMPETITIONS,followups:SAMPLE_FOLLOWUPS,links:SAMPLE_LINKS,quotes:QUOTES};
-let calCursor=new Date(2026,11,1), calFilter="all", pdFilter="all", pdSubjectFilter="all", pdCloseFilter="all", pdCloseFrom="", pdCloseTo="", query="";
+let calCursor=new Date(2026,11,1), calFilter="all", pdCatSet=new Set(), pdSubjectSet=new Set(), pdCloseSet=new Set(), pdCloseFrom="", pdCloseTo="", query="";
 let pdShowClosed=false;
 function parseCSV(text){const rows=[];let row=[],cur="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(v=>String(v).trim()!==""))}
 
@@ -433,30 +449,65 @@ function pdSubject(p){
   return "Other";
 }
 function pdIsOpen(p){const n=daysLeft(p.close); return n===null||n>=0;}
-function pdCloseMatch(p){
-  if(pdCloseFilter==="all") return true;
-  if(!p.close) return false;
-  if(pdCloseFilter==="custom"){ if(pdCloseFrom&&p.close<pdCloseFrom) return false; if(pdCloseTo&&p.close>pdCloseTo) return false; return true; }
+function pdCloseInWindow(p,w){
   const now=new Date();
   const dsOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7));
   const add=n=>{const x=new Date(mon); x.setDate(mon.getDate()+n); return dsOf(x)};
-  if(pdCloseFilter==="week") return p.close>=dsOf(mon)&&p.close<=add(6);
-  if(pdCloseFilter==="nextweek") return p.close>=add(7)&&p.close<=add(13);
-  if(pdCloseFilter==="month") return p.close.slice(0,7)===dsOf(now).slice(0,7);
+  if(w==="week") return p.close>=dsOf(mon)&&p.close<=add(6);
+  if(w==="nextweek") return p.close>=add(7)&&p.close<=add(13);
+  if(w==="month") return p.close.slice(0,7)===dsOf(now).slice(0,7);
   return true;
 }
+function pdCloseMatch(p){
+  if(pdCloseFrom&&(!p.close||p.close<pdCloseFrom)) return false;
+  if(pdCloseTo&&(!p.close||p.close>pdCloseTo)) return false;
+  if(!pdCloseSet.size) return true;
+  if(!p.close) return false;
+  return [...pdCloseSet].some(w=>pdCloseInWindow(p,w));
+}
+function ddLabel(btn, name, set, allLabel){
+  const b=$(btn); if(!b) return;
+  if(!set.size){ b.textContent=name+": "+allLabel+" \u25BE"; b.classList.remove("has-sel"); }
+  else { b.textContent=name+": "+[...set].join(", ")+" \u25BE"; b.classList.add("has-sel"); }
+}
+function renderCatOptions(){
+  const el=$("#ddCatPanel"); if(!el) return;
+  const order=["Science","STEAM","IT","AI"];
+  const cats=[...new Set(DATA.pd.map(p=>p.cat).filter(Boolean))];
+  const list=[...order.filter(c=>cats.includes(c)), ...cats.filter(c=>!order.includes(c))];
+  el.innerHTML=list.map(c=>`<label><input type="checkbox" data-f="${esc(c)}" ${pdCatSet.has(c)?"checked":""}> ${esc(c)}</label>`).join("")+`<button type="button" class="dd-clear" id="ddCatClear">Clear</button>`;
+  $$("#ddCatPanel input[type=checkbox]").forEach(cb=>cb.onchange=()=>{ cb.checked?pdCatSet.add(cb.dataset.f):pdCatSet.delete(cb.dataset.f); ddLabel("#ddCatBtn","Category",pdCatSet,"All"); renderPD(); });
+  const cl=$("#ddCatClear"); if(cl) cl.onclick=()=>{ pdCatSet.clear(); renderCatOptions(); ddLabel("#ddCatBtn","Category",pdCatSet,"All"); renderPD(); };
+  ddLabel("#ddCatBtn","Category",pdCatSet,"All");
+}
 function renderPdSubjects(){
-  const el=$("#pdSubjects"); if(!el) return;
+  const el=$("#ddSubjectPanel"); if(!el) return;
   const counts={}; DATA.pd.filter(p=>pdShowClosed||pdIsOpen(p)).forEach(p=>{const s=pdSubject(p); counts[s]=(counts[s]||0)+1});
   const order=["Physics","Chemistry","Biology","Integrated Science","AI / IT","Green / Environmental","National Security","STEAM","Other"];
-  if(pdSubjectFilter!=="all"&&!counts[pdSubjectFilter]) pdSubjectFilter="all";
-  el.innerHTML=`<span class="flabel">Subject</span><button data-s="all" class="${pdSubjectFilter==="all"?"active":""}">All subjects (${DATA.pd.filter(p=>pdShowClosed||pdIsOpen(p)).length})</button>`+order.filter(s=>counts[s]).map(s=>`<button data-s="${s}" class="${pdSubjectFilter===s?"active":""}">${s} (${counts[s]})</button>`).join("");
-  $$("#pdSubjects button").forEach(b=>b.onclick=()=>{pdSubjectFilter=b.dataset.s; renderPD()});
+  for(const s of [...pdSubjectSet]) if(!counts[s]) pdSubjectSet.delete(s);
+  const total=DATA.pd.filter(p=>pdShowClosed||pdIsOpen(p)).length;
+  el.innerHTML=order.filter(s=>counts[s]).map(s=>`<label><input type="checkbox" data-s="${esc(s)}" ${pdSubjectSet.has(s)?"checked":""}> ${esc(s)} (${counts[s]})</label>`).join("")+`<button type="button" class="dd-clear" id="ddSubjectClear">Clear</button>`;
+  $$("#ddSubjectPanel input[type=checkbox]").forEach(cb=>cb.onchange=()=>{ cb.checked?pdSubjectSet.add(cb.dataset.s):pdSubjectSet.delete(cb.dataset.s); ddLabel("#ddSubjectBtn","Subject",pdSubjectSet,"All ("+total+")"); renderPD(); });
+  const cl=$("#ddSubjectClear"); if(cl) cl.onclick=()=>{ pdSubjectSet.clear(); renderPdSubjects(); ddLabel("#ddSubjectBtn","Subject",pdSubjectSet,"All ("+total+")"); renderPD(); };
+  ddLabel("#ddSubjectBtn","Subject",pdSubjectSet,"All ("+total+")");
+}
+function updateClosingLabel(){
+  const parts=[];
+  if(pdCloseSet.has("week")) parts.push("This week");
+  if(pdCloseSet.has("nextweek")) parts.push("Next week");
+  if(pdCloseSet.has("month")) parts.push("This month");
+  if(pdShowClosed) parts.push("Show closed");
+  if(pdCloseFrom||pdCloseTo) parts.push((pdCloseFrom||"…")+" – "+(pdCloseTo||"…"));
+  const b=$("#ddClosingBtn"); if(!b) return;
+  b.textContent=parts.length?("Closing: "+parts.join(", ")+" \u25BE"):("Closing: All dates \u25BE");
+  b.classList.toggle("has-sel", parts.length>0);
 }
 function renderPD(){
+  renderCatOptions();
   renderPdSubjects();
-  const list=DATA.pd.filter(p=>(pdShowClosed||pdIsOpen(p))&&(pdFilter==="all"||p.cat===pdFilter)&&(pdSubjectFilter==="all"||pdSubject(p)===pdSubjectFilter)&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
+  updateClosingLabel();
+  const list=DATA.pd.filter(p=>(pdShowClosed||pdIsOpen(p))&&(!pdCatSet.size||pdCatSet.has(p.cat))&&(!pdSubjectSet.size||pdSubjectSet.has(pdSubject(p)))&&pdCloseMatch(p)&&match(query,p.title,p.org,p.cat)).sort((a,b)=>(a.close||"9999").localeCompare(b.close||"9999"));
   $("#pdGrid").innerHTML=list.map(p=>`<div class="pdrow"><div class="pd-main">${closingBadge(p.close)}${p.full?`<span class="tag fullflash">FULL</span>`:""}${p.new?`<span class="tag newflash">NEW</span>`:""}<span class="tag teal">${esc(p.cat)}</span>${cpdTag(p)}<h3>${esc(p.title)}</h3><p class="pd-meta">${esc(p.org)}${p.mode?` • ${esc(p.mode)}`:""}${p.event?` • Event ${fmt(p.event)}`:""}</p></div><div class="pd-side"><div class="pd-close">Closes ${fmt(p.close)}</div>${/^https?:\/\//.test(p.link||"")?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Apply on TCS →</a>`:`<span class="hint">No apply link yet</span>`}</div></div>`).join("")||"<p class='hint'>No PD matches that filter.</p>";
 }
 function renderComp(){
@@ -505,11 +556,15 @@ function renderTodo(){
 }
 function showView(v){$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));window.scrollTo({top:0,behavior:"smooth"});if(v==="calendar")renderCal();if(v==="todo")renderTodo()}
 $$(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
-$$("#pdFilters button").forEach(b=>b.onclick=()=>{pdFilter=b.dataset.f;$$("#pdFilters button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
-$$("#pdClosing button").forEach(b=>b.onclick=()=>{pdCloseFilter=b.dataset.c;pdCloseFrom="";pdCloseTo="";$("#pdFrom").value="";$("#pdTo").value="";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",x===b));renderPD()});
-const pdShowClosedBtn=$("#pdShowClosedBtn"); if(pdShowClosedBtn) pdShowClosedBtn.onclick=()=>{pdShowClosed=!pdShowClosed; pdShowClosedBtn.textContent=pdShowClosed?"Hide closed":"Show closed"; pdShowClosedBtn.classList.toggle("active",pdShowClosed); renderPD()};
-const pdDateChange=()=>{pdCloseFrom=$("#pdFrom").value;pdCloseTo=$("#pdTo").value;pdCloseFilter=(pdCloseFrom||pdCloseTo)?"custom":"all";$$("#pdClosing button").forEach(x=>x.classList.toggle("active",pdCloseFilter!=="custom"&&x.dataset.c===pdCloseFilter));renderPD()};
+/* PD dropdowns: click a button to open, click outside / Esc to close, tick as many as you like */
+$$(".dd-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();const dd=btn.closest(".dd");const was=dd.classList.contains("open");$$(".dd").forEach(d=>d.classList.remove("open"));if(!was)dd.classList.add("open");});
+document.addEventListener("click",e=>{if(!e.target.closest(".dd"))$$(".dd").forEach(d=>d.classList.remove("open"));});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".dd").forEach(d=>d.classList.remove("open"));});
+$$("#ddClosingPanel input[type=checkbox][data-c]").forEach(cb=>cb.onchange=()=>{cb.checked?pdCloseSet.add(cb.dataset.c):pdCloseSet.delete(cb.dataset.c);updateClosingLabel();renderPD();});
+const pdShowClosedChk=$("#pdShowClosedChk"); if(pdShowClosedChk) pdShowClosedChk.onchange=()=>{pdShowClosed=pdShowClosedChk.checked;updateClosingLabel();renderPD();};
+const pdDateChange=()=>{pdCloseFrom=$("#pdFrom").value;pdCloseTo=$("#pdTo").value;updateClosingLabel();renderPD();};
 $("#pdFrom").onchange=pdDateChange;$("#pdTo").onchange=pdDateChange;
+const ddClosingClear=$("#ddClosingClear"); if(ddClosingClear) ddClosingClear.onclick=()=>{pdCloseSet.clear();pdShowClosed=false;pdCloseFrom="";pdCloseTo="";$("#pdFrom").value="";$("#pdTo").value="";const c=$("#pdShowClosedChk");if(c)c.checked=false;$$("#ddClosingPanel input[type=checkbox][data-c]").forEach(x=>x.checked=false);updateClosingLabel();renderPD();};
 $$("#calFilters button").forEach(b=>b.onclick=()=>{calFilter=b.dataset.f;$$("#calFilters button").forEach(x=>x.classList.toggle("active",x===b));renderCal()});
 $("#prevMonth").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCal()};
 $("#nextMonth").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCal()};
