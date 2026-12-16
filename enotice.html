@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Notice Drafting — Prototype</title>
+<style>
+:root{--cream:#FFF8EC;--orange:#FF7A1A;--teal:#0F766E;--yellow:#FFC531;--ink:#2B2118;--muted:#7A6A58;--line:#FFE0B3}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--orange);color:#fff;border:0;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700}
+.btn.teal{background:var(--teal)}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.btn.small{padding:6px 11px;font-size:12px}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 20px 6px}
+.topbar h1{font-size:22px;margin:0}
+.topbar .sp{flex:1}
+.saved{font-size:12px;color:var(--muted)}
+.wrap{padding:10px 20px 40px;max-width:1400px;margin:0 auto}
+.draftrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.draftrow .t{flex:1;min-width:0}
+.draftrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draftrow small{color:var(--muted);font-size:12px}
+.editor{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px;align-items:start}
+.preview-wrap{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:4px}
+.a4{background:#fff;width:100%;max-width:794px;margin:0 auto;padding:18px 40px 30px;box-shadow:0 4px 24px rgba(0,0,0,.12);font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.15;color:#111}
+.letterhead-space{height:96px;border:1.5px dashed #ddd;border-radius:8px;color:#bbb;font-family:inherit;font-size:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.refrow{display:flex;justify-content:space-between;gap:16px}
+.notice-title{text-align:center;font-weight:700;text-decoration:underline;margin:18px 0 2px;font-size:16px}
+.notice-title-zh{text-align:center;font-weight:700;margin:0 0 16px}
+.a4 p{margin:0 0 10px;text-align:justify}
+.a4 h3{font-size:15px;margin:16px 0 6px}
+table.details{border-collapse:collapse;width:102.6%;margin:0 -1.3% 12px;border:3px solid #111}
+table.details td{border:.5px solid #111;padding:4px 8px;vertical-align:top}
+table.details td:first-child{width:23.3%;font-weight:700;text-align:center}
+table.details ul{margin:0;padding-left:18px}
+.sigrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:54px;text-align:center}
+.sigrow .line{border-top:1px solid #111;margin-bottom:6px}
+.sigrow .name{font-weight:400}
+.sigrow .title{font-size:13px;line-height:1.35}
+.reply{margin-top:26px;padding-top:4px;position:relative}
+.cutline{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.cutline img{height:15px}
+.cutline .dash{flex:1;border-top:1.5px dashed #111}
+
+.reply h3{text-align:center;margin:0 0 10px}
+.reply .opt{margin:8px 0}
+.reply .fields{display:grid;grid-template-columns:1.15fr .9fr .1fr .95fr 1fr;gap:12px 6px;margin-top:16px;align-items:end}
+.reply .fields .blank{border-bottom:1px solid #111;height:1.1em}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.panel label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.panel input[type=text],.panel input[type=date],.panel input[type=number],.panel textarea,.panel select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff}
+.panel textarea{min-height:74px;resize:vertical;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.chips button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.elcard{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:10px;background:#FFFBF2}
+.elcard .hd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.elcard .hd b{flex:1;font-size:13px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700}
+.rowline{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin-bottom:6px;align-items:start}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){.editor{grid-template-columns:1fr}.preview-wrap{position:static;max-height:none}.a4{padding:32px 22px 40px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>e-Notice Drafting</h1>
+  <span class="hint">Prototype — drafts are saved in this browser only</span>
+  <span class="sp"></span>
+  <span class="saved" id="savedMsg"></span>
+  <button class="btn ghost" id="backBtn" style="display:none">← Drafts</button>
+  <button class="btn" id="addNewBtn">+ Add New</button>
+  <button class="btn teal" id="downloadBtn" style="display:none">Download Word</button>
+  <a class="btn" id="wordLink" style="display:none;text-decoration:none" download>Save Word file</a>
+</div>
+
+<div class="wrap">
+  <div id="listView"></div>
+
+  <div id="editorView" style="display:none">
+    <div class="editor">
+      <div class="preview-wrap"><div class="a4" id="preview"></div></div>
+      <div id="controls"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const STORE_KEY="enotice_drafts_v1";
+
+const LEFT_SIGNATORIES=[
+  {name:"Dr. Rizwan Ullah",title:"Vice Principal (SD)"},
+  {name:"LEE Man Kit Kidd",title:"Associate Vice Principal (Director of Aesthetic Education)"},
+  {name:"Dr. Arfeen Bibi",title:"Associate Vice Principal\n(Academic Affairs) cum Director of\nInternational Division"},
+  {name:"Jeff Chong Chun Yu",title:"Associate Vice Principal\n(Academic Affairs)"}
+];
+const FIXED_SIGNATORIES=[
+  {name:"Sam Tang",title:"Senior Vice Principal"},
+  {name:"Dr. Benjamin Chan",title:"Chief Principal"}
+];
+
+function detailsEl(rows){return{id:uid(),type:"details",rows:rows.map(r=>({label:r[0],value:r[1]||""}))}}
+function paraEl(text,heading){return{id:uid(),type:"paragraph",heading:heading||"",text:text||""}}
+function templateElements(kind){
+  if(kind==="competition")return[
+    paraEl("Students are invited to participate in the captioned competition. Details are as follows:"),
+    detailsEl([["Date",""],["Venue",""],["Transportation",""],["Lunch Arrangement",""],["Dismissal Time",""],["Teachers-in-charge",""],["Remarks","- \n- "]])
+  ];
+  if(kind==="workshop")return[
+    paraEl("Students are invited to join the captioned programme. Details are as follows:"),
+    detailsEl([["Objective",""],["Target Group",""],["Date",""],["Time",""],["Venue",""],["Teacher-in-charge",""],["Instructor",""],["Fee",""]])
+  ];
+  if(kind==="general")return[
+    paraEl("", "1. "),
+    detailsEl([["Date",""],["Time",""],["Venue",""],["Remarks",""]])
+  ];
+  return[paraEl("")];
+}
+function newDraft(kind){
+  const today=new Date().toISOString().slice(0,10);
+  return{
+    id:uid(),updated:Date.now(),
+    basic:{no:"",date:today,titleEn:"",titleZh:"",target:"",activity:kind||"competition"},
+    elements:templateElements(kind||"competition"),
+    closing:{deadline:"",contact:"",phone:"2637 2270"},
+    reply:{type:"noted",fee:"",custom:"I have noted the above arrangement."},
+    signatoryLeft:""
+  };
+}
+function sampleDraft(){
+  const d=newDraft("competition");
+  d.basic={no:"329",date:new Date().toISOString().slice(0,10),titleEn:"Hong Kong Schools Science Competition",titleZh:"香港學校科學比賽",target:"for selected Grade 10 students",activity:"competition"};
+  d.elements[0].text="Selected students are invited to participate in the captioned competition. Details are as follows:";
+  d.elements[1].rows=[
+    {label:"Date",value:"30 January 2027 (Saturday)"},
+    {label:"Venue",value:"The Hong Kong Polytechnic University"},
+    {label:"Transportation",value:"School bus will be arranged. Students should assemble at the school entrance at 8:00 a.m."},
+    {label:"Lunch Arrangement",value:"Lunch will be provided."},
+    {label:"Dismissal Time",value:"Students will be dismissed at school at around 5:00 p.m."},
+    {label:"Teachers-in-charge",value:"Mr. Wayne Law"},
+    {label:"Remarks",value:"- Students should wear school uniform.\n- Please bring your student identity card."}
+  ];
+  d.reply={type:"permission",fee:"50",custom:""};
+  return d;
+}
+
+let drafts=[];
+try{drafts=JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch(e){drafts=[]}
+if(!Array.isArray(drafts)||!drafts.length){drafts=[sampleDraft()];saveDrafts(false)}
+drafts.forEach(d=>{if(d.closing&&!d.closing.phone)d.closing.phone="2637 2270";if(d.signatoryLeft==="Dr. Rizwan ULLAH, MH, JP")d.signatoryLeft="Dr. Rizwan Ullah";if(d.signatoryLeft==="Dr. Arfeen BIBI")d.signatoryLeft="Dr. Arfeen Bibi";if(d.signatoryLeft==="CHONG Chun Yu Jeff")d.signatoryLeft="Jeff Chong Chun Yu"});
+let currentId=null;
+function saveDrafts(msg=true){
+  localStorage.setItem(STORE_KEY,JSON.stringify(drafts));
+  if(msg)$("#savedMsg").textContent="Saved "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function current(){return drafts.find(d=>d.id===currentId)}
+function touch(){const d=current();if(d){d.updated=Date.now();saveDrafts();renderPreview()}}
+
+function fmtDate(iso){
+  if(!iso)return"";
+  const d=new Date(iso+"T00:00:00");
+  return isNaN(d)?iso:d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+}
+function fmtDateLong(iso){
+  if(!iso)return"";
+  const d=new Date(iso+"T00:00:00");
+  return isNaN(d)?iso:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+}
+function valueHtml(v){
+  const lines=String(v||"").split("\n").filter(x=>x.trim()!=="");
+  if(lines.length&&lines.every(x=>x.trim().startsWith("-")))
+    return"<ul>"+lines.map(x=>"<li>"+esc(x.trim().replace(/^-\s*/,""))+"</li>").join("")+"</ul>";
+  return lines.map(x=>esc(x)).join("<br>");
+}
+function closingText(d){
+  const parts=[];
+  if(d.closing.deadline)parts.push("Please sign the eNotice on or before "+fmtDate(d.closing.deadline)+".");
+  if(d.closing.contact)parts.push("Should you have any enquiries, please contact "+d.closing.contact+(d.closing.phone?" at "+d.closing.phone:"")+".");
+  return parts.join(" ");
+}
+function feeSentence(amount,item){
+  return "A fee of HK$"+(amount||"___")+(item?" for "+item:"")+" will be debited from the student's ePayment account.";
+}
+function replyOptions(d){
+  const fee=d.reply.fee||"___";
+  if(d.reply.type==="permission")return[
+    "I give permission for my child to join the above activity and agree to pay the fee of HK$"+fee+", which will be debited from my child's ePayment account.",
+    "I do not give permission for my child to join the above activity. Reason: ______________________________"
+  ];
+  if(d.reply.type==="attend")return[
+    "My child will attend the above activity. Number of persons attending: ______  I agree to pay the fee of HK$"+fee+", which will be debited from my child's ePayment account.",
+    "My child will not attend the above activity. A parent's letter is attached."
+  ];
+  if(d.reply.type==="custom")return String(d.reply.custom||"").split("\n").filter(x=>x.trim());
+  return["I have noted the above arrangement."];
+}
+function elementHtml(el){
+  if(el.type==="paragraph"){
+    return (el.heading?"<h3>"+esc(el.heading)+"</h3>":"")+(el.text?"<p>"+esc(el.text).replace(/\n/g,"<br>")+"</p>":"");
+  }
+  if(el.type==="details"){
+    const rows=el.rows.filter(r=>r.label||r.value);
+    if(!rows.length)return"";
+    return'<table class="details">'+rows.map(r=>"<tr><td>"+esc(r.label)+"</td><td>"+valueHtml(r.value)+"</td></tr>").join("")+"</table>";
+  }
+  if(el.type==="fee")return"<p>"+esc(feeSentence(el.amount,el.item))+"</p>";
+  return"";
+}
+function renderPreview(){
+  const d=current();if(!d)return;
+  const b=d.basic;
+  const left=LEFT_SIGNATORIES.find(s=>s.name===d.signatoryLeft);
+  const sigs=[left||{name:"",title:""},...FIXED_SIGNATORIES];
+  const title="Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]")+(b.target?" ("+b.target+")":"");
+  $("#preview").innerHTML=
+    '<div class="letterhead-space">Letterhead space — to be added in Word</div>'+
+    '<div class="refrow"><span>Our Ref.: Adm Cir/'+esc(b.no||"___")+'/2627</span><span>'+esc(fmtDate(b.date))+'</span></div>'+
+    '<div class="notice-title">'+esc(title)+'</div>'+
+    (b.titleZh?'<div class="notice-title-zh">'+esc(b.titleZh)+'</div>':'<div style="height:14px"></div>')+
+    '<p>Dear Parents,</p>'+
+    d.elements.map(elementHtml).join("")+
+    (closingText(d)?"<p>"+esc(closingText(d))+"</p>":"")+
+    '<p style="margin-top:22px">Yours sincerely,</p>'+
+    '<div class="sigrow">'+sigs.map(s=>'<div><div class="line"></div><div class="name">'+esc(s.name||" ")+'</div><div class="title">'+esc(s.title).replace(/\n/g,"<br>")+'</div></div>').join("")+'</div>'+
+    '<div class="reply"><div class="cutline"><span style="font-size:15px">✂</span><span class="dash"></span></div><h3>\u{1F65E} Reply Slip '+(b.no||"")+' \u{1F65C}</h3>'+
+    (d.closing.deadline?'<p style="text-align:center;font-weight:700">(Please sign the eNotice on or before '+esc(fmtDateLong(d.closing.deadline))+')</p>':"")+
+    replyOptions(d).map(o=>'<div class="opt">☐'+esc(o)+'</div>').join("")+
+    '<div class="fields"><span>Student’s Name︰</span><span class="blank"></span><span></span><span>Parent’s Name︰</span><span class="blank"></span>'+
+    '<span>Class︰</span><span class="blank"></span><span></span><span>Parent’s Signature︰</span><span class="blank"></span>'+
+    '<span>Class No.：</span><span class="blank"></span><span></span><span>Date：</span><span class="blank"></span></div></div>';
+}
+
+/* ---------- controls ---------- */
+function field(label,inner){return"<label>"+label+"</label>"+inner}
+function renderControls(){
+  const d=current();if(!d)return;
+  const b=d.basic;
+  const actBtn=(k,label)=>'<button data-act="'+k+'" class="'+(b.activity===k?"active":"")+'">'+label+'</button>';
+  let h="";
+  h+='<div class="panel"><h2>1. Basic</h2><div class="grid2">'+
+    '<div>'+field("Notice No.",'<input type="text" id="f-no" value="'+esc(b.no)+'" placeholder="e.g. 329">')+'</div>'+
+    '<div>'+field("Date",'<input type="date" id="f-date" value="'+esc(b.date)+'">')+'</div></div>'+
+    field("English Title",'<input type="text" id="f-titleEn" value="'+esc(b.titleEn)+'">')+
+    field("Chinese Title",'<input type="text" id="f-titleZh" value="'+esc(b.titleZh)+'">')+
+    field("Target Group (in brackets)",'<input type="text" id="f-target" value="'+esc(b.target)+'" placeholder="for Grade 10 students">')+
+    '</div>';
+  h+='<div class="panel"><h2>2. Activity Type</h2><div class="chips">'+
+    actBtn("competition","Competition / Outing")+actBtn("workshop","Workshop / Project")+
+    actBtn("general","General")+actBtn("blank","Blank")+
+    '</div><p class="hint">Choosing a type replaces the elements below with that template.</p></div>';
+  h+='<div class="panel"><h2>3. Elements</h2><div id="elList">'+d.elements.map((el,i)=>elementCard(el,i)).join("")+'</div>'+
+    '<div class="chips"><button data-add="paragraph">+ Paragraph</button><button data-add="section">+ Section</button>'+
+    '<button data-add="details">+ Details Table</button><button data-add="fee">+ Fee</button></div></div>';
+  h+='<div class="panel"><h2>4. Closing &amp; Reply Slip</h2><div class="grid2">'+
+    '<div>'+field("Reply Deadline",'<input type="date" id="f-deadline" value="'+esc(d.closing.deadline)+'">')+'</div>'+
+    '<div>'+field("Fee (HK$, for reply slip)",'<input type="text" id="f-replyFee" value="'+esc(d.reply.fee)+'">')+'</div></div>'+
+    field("Enquiries — Teacher",'<input type="text" id="f-contact" value="'+esc(d.closing.contact)+'" placeholder="Mr. Wayne Law">')+
+    field("Enquiries — Phone",'<input type="text" id="f-phone" value="'+esc(d.closing.phone)+'">')+
+    field("Reply Slip Type",'<select id="f-replyType">'+
+      [["noted","Read only — I have noted"],["permission","Permission + fee"],["attend","Attend / not attend + number"],["custom","Custom options"]]
+      .map(o=>'<option value="'+o[0]+'"'+(d.reply.type===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select>')+
+    (d.reply.type==="custom"?field("Custom Options (one per line)",'<textarea id="f-replyCustom">'+esc(d.reply.custom)+'</textarea>'):"")+
+    '</div>';
+  h+='<div class="panel"><h2>5. Signatory</h2>'+
+    field("Left Signatory (choose each time)",'<select id="f-signatory"><option value="">Please choose</option>'+
+      LEFT_SIGNATORIES.map(s=>'<option value="'+esc(s.name)+'"'+(d.signatoryLeft===s.name?" selected":"")+'>'+esc(s.name)+' — '+esc(s.title.split("\n")[0])+'</option>').join("")+'</select>')+
+    '<p class="hint">Middle and right are fixed: Sam Tang, Senior Vice Principal; Dr. Benjamin Chan, Chief Principal. Signature spaces are left blank.</p></div>';
+  $("#controls").innerHTML=h;
+  bindControls();
+}
+function elementCard(el,i){
+  const names={paragraph:el.heading?"Section":"Paragraph",details:"Details Table",fee:"Fee"};
+  let body="";
+  if(el.type==="paragraph"){
+    body=field("Heading (optional)",'<input type="text" data-el="'+i+'" data-k="heading" value="'+esc(el.heading)+'">')+
+         field("Text",'<textarea data-el="'+i+'" data-k="text">'+esc(el.text)+'</textarea>');
+  }else if(el.type==="details"){
+    body=el.rows.map((r,j)=>'<div class="rowline"><input type="text" data-row="'+i+':'+j+'" data-k="label" value="'+esc(r.label)+'" placeholder="Label">'+
+      '<textarea data-row="'+i+':'+j+'" data-k="value" style="min-height:38px" placeholder="Value (lines starting with - become bullets)">'+esc(r.value)+'</textarea>'+
+      '<button class="iconbtn" data-delrow="'+i+':'+j+'">✕</button></div>').join("")+
+      '<button class="btn ghost small" data-addrow="'+i+'">+ Row</button>';
+  }else if(el.type==="fee"){
+    body='<div class="grid2"><div>'+field("Amount (HK$)",'<input type="text" data-el="'+i+'" data-k="amount" value="'+esc(el.amount||"")+'">')+'</div>'+
+         '<div>'+field("For (item)",'<input type="text" data-el="'+i+'" data-k="item" value="'+esc(el.item||"")+'" placeholder="transportation">')+'</div></div>';
+  }
+  return'<div class="elcard"><div class="hd"><b>'+names[el.type]+'</b>'+
+    '<button class="iconbtn" data-move="'+i+':-1">↑</button><button class="iconbtn" data-move="'+i+':1">↓</button>'+
+    '<button class="iconbtn" data-delel="'+i+'">Delete</button></div>'+body+'</div>';
+}
+function bindControls(){
+  const d=current();
+  const basicMap={"f-no":"no","f-date":"date","f-titleEn":"titleEn","f-titleZh":"titleZh","f-target":"target"};
+  Object.entries(basicMap).forEach(([id,k])=>{const el=$("#"+id);if(el)el.oninput=()=>{d.basic[k]=el.value;touch()}});
+  const closeMap={"f-deadline":"deadline","f-contact":"contact","f-phone":"phone"};
+  Object.entries(closeMap).forEach(([id,k])=>{const el=$("#"+id);if(el)el.oninput=()=>{d.closing[k]=el.value;touch()}});
+  const rf=$("#f-replyFee");if(rf)rf.oninput=()=>{d.reply.fee=rf.value;touch()};
+  const rt=$("#f-replyType");if(rt)rt.onchange=()=>{d.reply.type=rt.value;touch();renderControls()};
+  const rc=$("#f-replyCustom");if(rc)rc.oninput=()=>{d.reply.custom=rc.value;touch()};
+  const sg=$("#f-signatory");if(sg)sg.onchange=()=>{d.signatoryLeft=sg.value;touch()};
+  $$("[data-act]").forEach(btn=>btn.onclick=()=>{
+    d.basic.activity=btn.dataset.act;
+    d.elements=templateElements(btn.dataset.act);
+    touch();renderControls();
+  });
+  $$("[data-add]").forEach(btn=>btn.onclick=()=>{
+    const t=btn.dataset.add;
+    if(t==="paragraph")d.elements.push(paraEl(""));
+    if(t==="section")d.elements.push(paraEl("","Heading"));
+    if(t==="details")d.elements.push(detailsEl([["",""]]));
+    if(t==="fee")d.elements.push({id:uid(),type:"fee",amount:"",item:""});
+    touch();renderControls();
+  });
+  $$("[data-el]").forEach(inp=>inp.oninput=()=>{d.elements[+inp.dataset.el][inp.dataset.k]=inp.value;touch()});
+  $$("[data-row]").forEach(inp=>inp.oninput=()=>{
+    const[i,j]=inp.dataset.row.split(":").map(Number);
+    d.elements[i].rows[j][inp.dataset.k]=inp.value;touch();
+  });
+  $$("[data-addrow]").forEach(btn=>btn.onclick=()=>{d.elements[+btn.dataset.addrow].rows.push({label:"",value:""});touch();renderControls()});
+  $$("[data-delrow]").forEach(btn=>btn.onclick=()=>{
+    const[i,j]=btn.dataset.delrow.split(":").map(Number);
+    d.elements[i].rows.splice(j,1);touch();renderControls();
+  });
+  $$("[data-delel]").forEach(btn=>btn.onclick=()=>{d.elements.splice(+btn.dataset.delel,1);touch();renderControls()});
+  $$("[data-move]").forEach(btn=>btn.onclick=()=>{
+    const[i,dir]=btn.dataset.move.split(":").map(Number);
+    const j=i+dir;if(j<0||j>=d.elements.length)return;
+    [d.elements[i],d.elements[j]]=[d.elements[j],d.elements[i]];
+    touch();renderControls();
+  });
+}
+
+/* ---------- draft list ---------- */
+function renderList(){
+  $("#listView").innerHTML=drafts.length?drafts.slice().sort((a,b)=>b.updated-a.updated).map(d=>
+    '<div class="draftrow"><div class="t"><b>'+esc((d.basic.no?"SS"+d.basic.no+" — ":"")+(d.basic.titleEn||"Untitled notice"))+'</b>'+
+    '<small>Last saved '+new Date(d.updated).toLocaleString("en-GB")+'</small></div>'+
+    '<button class="btn small" data-open="'+d.id+'">Open</button>'+
+    '<button class="btn ghost small" data-dup="'+d.id+'">Duplicate</button>'+
+    '<button class="btn ghost small" data-del="'+d.id+'">Delete</button></div>'
+  ).join(""):'<p class="hint">No drafts yet. Click Add New to start.</p>';
+  $$("[data-open]").forEach(b=>b.onclick=()=>openDraft(b.dataset.open));
+  $$("[data-dup]").forEach(b=>b.onclick=()=>{
+    const src=drafts.find(x=>x.id===b.dataset.dup);
+    const copy=JSON.parse(JSON.stringify(src));copy.id=uid();copy.updated=Date.now();
+    copy.basic.titleEn=(copy.basic.titleEn||"Untitled")+" (copy)";
+    drafts.push(copy);saveDrafts();renderList();
+  });
+  $$("[data-del]").forEach(b=>b.onclick=()=>{
+    if(!confirm("Delete this draft?"))return;
+    drafts=drafts.filter(x=>x.id!==b.dataset.del);saveDrafts();renderList();
+  });
+}
+function openDraft(id){
+  currentId=id;
+  $("#listView").style.display="none";
+  $("#editorView").style.display="block";
+  $("#backBtn").style.display="";
+  $("#downloadBtn").style.display="";
+  renderControls();renderPreview();
+}
+function showList(){
+  currentId=null;
+  $("#listView").style.display="block";
+  $("#editorView").style.display="none";
+  $("#backBtn").style.display="none";
+  $("#downloadBtn").style.display="none";
+  $("#wordLink").style.display="none";
+  renderList();
+}
+$("#addNewBtn").onclick=()=>{const d=newDraft("competition");drafts.push(d);saveDrafts();openDraft(d.id)};
+$("#backBtn").onclick=showList;
+$("#downloadBtn").onclick=()=>downloadWord(current());
+
+/* ---------- Word (.docx) generation, no library ---------- */
+const xesc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function wp(text,opts={}){
+  const mkRun=(txt,o)=>'<w:r><w:rPr>'+(o.font?'<w:rFonts w:ascii="'+o.font+'" w:hAnsi="'+o.font+'" w:cs="'+o.font+'"/>':"")+
+    (o.bold?"<w:b/>":"")+'<w:sz w:val="'+(o.size||22)+'"/>'+(o.underline?'<w:u w:val="single"/>':"")+
+    '</w:rPr><w:t xml:space="preserve">'+xesc(txt)+'</w:t></w:r>';
+  const runs=opts.runs?opts.runs.map(r=>mkRun(r.text,{...opts,...r})).join("")
+    :String(text??"").split("\n").map((line,i)=>(i?'<w:r><w:br/></w:r>':"")+mkRun(line,opts)).join("");
+  return'<w:p><w:pPr>'+(opts.pBdr?'<w:pBdr>'+opts.pBdr+'</w:pBdr>':"")+
+    '<w:spacing w:after="'+(opts.after??0)+'" w:line="'+(opts.line||240)+'" w:lineRule="auto"/>'+
+    (opts.indent?'<w:ind '+opts.indent+'/>':"")+
+    (opts.align?'<w:jc w:val="'+opts.align+'"/>':"")+'</w:pPr>'+runs+'</w:p>';
+}
+function wtable(rows,widths,borders=true){
+  const grid=widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join("");
+  const trs=rows.map(r=>'<w:tr>'+r.map((c,i)=>
+    '<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/></w:tcPr>'+c+'</w:tc>').join("")+'</w:tr>').join("");
+  const total=widths.reduce((a,w)=>a+w,0);
+  return'<w:tbl><w:tblPr><w:tblW w:w="'+total+'" w:type="dxa"/><w:jc w:val="center"/>'+
+    (borders?'<w:tblBorders><w:top w:val="single" w:sz="'+(borders.outer||4)+'"/><w:left w:val="single" w:sz="'+(borders.outer||4)+'"/><w:bottom w:val="single" w:sz="'+(borders.outer||4)+'"/><w:right w:val="single" w:sz="'+(borders.outer||4)+'"/><w:insideH w:val="single" w:sz="'+(borders.inner||4)+'"/><w:insideV w:val="single" w:sz="'+(borders.inner||4)+'"/></w:tblBorders>':"")+
+    '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+trs+'</w:tbl>'+wp("",{after:0});
+}
+function valueWord(v){
+  const lines=String(v||"").split("\n").filter(x=>x.trim()!=="");
+  if(!lines.length)return wp("",{after:0});
+  return lines.map(x=>{
+    const s=x.trim();
+    if(s.startsWith("-"))return wp("•\t"+s.replace(/^-\s*/,""),{after:0,line:260,indent:'w:left="720" w:hanging="360"'});
+    if(/^\d+\./.test(s))return wp(s,{after:0,line:260,indent:'w:left="480" w:hanging="480"'});
+    return wp(x,{after:0,line:260});
+  }).join("");
+}
+function documentXml(d){
+  const b=d.basic;
+  const left=LEFT_SIGNATORIES.find(s=>s.name===d.signatoryLeft);
+  const sigs=[left||{name:"",title:""},...FIXED_SIGNATORIES];
+  let body="";
+  for(let i=0;i<8;i++)body+=wp("",{after:0,line:276}); /* blank space for letterhead */
+  body+=wp("Our Ref.： Adm Cir/"+(b.no||"___")+"/2627",{after:0});
+  body+=wp(fmtDate(b.date),{align:"right",after:0});
+  body+=wp("",{after:0});
+  body+=wp("Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]")+(b.target?" ("+b.target+")":""),{bold:true,underline:true,align:"center",after:0});
+  if(b.titleZh)body+=wp(b.titleZh,{align:"center",after:0});
+  body+=wp("",{after:0});
+  body+=wp("Dear Parents,");
+  for(const el of d.elements){
+    if(el.type==="paragraph"){
+      if(el.heading)body+=wp(el.heading,{bold:true,after:80});
+      if(el.text)body+=wp(el.text);
+    }else if(el.type==="details"){
+      const rows=el.rows.filter(r=>r.label||r.value)
+        .map(r=>[wp(r.label,{bold:true,align:"center",after:0,line:260}),valueWord(r.value)]);
+      if(rows.length)body+=wtable(rows,[2572,8479],{outer:18,inner:4});
+    }else if(el.type==="fee"){
+      body+=wp(feeSentence(el.amount,el.item));
+    }
+  }
+  if(closingText(d))body+=wp(closingText(d));
+  body+=wp("Yours sincerely,",{after:700});
+  body+=wtable([sigs.map(s=>wp("________________________",{align:"center",after:40})+
+      wp(s.name,{align:"center",after:20})+
+      wp(s.title,{align:"center",after:0}))],[3420,3660,3150],false);
+  body+='<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="hyphen" w:pos="10773"/></w:tabs><w:spacing w:after="120" w:line="240" w:lineRule="auto"/></w:pPr>'+wp("",{runs:[{text:"\uF022",font:"Wingdings",size:24}]}).replace(/^<w:p><w:pPr>.*?<\/w:pPr>/,"").replace(/<\/w:p>$/,"")+'<w:r><w:tab/></w:r></w:p>';
+  body+=wp("",{align:"center",after:0,runs:[{text:"\uF09A",font:"Wingdings",size:24},{text:"Reply Slip "+(b.no||""),bold:true,size:22},{text:"\uF09B",font:"Wingdings",size:24}]});
+  if(d.closing.deadline)body+=wp("(Please sign the eNotice on or before "+fmtDateLong(d.closing.deadline)+")",{bold:true,align:"center",after:0});
+  body+=wp("",{after:0});
+  replyOptions(d).forEach((o,i)=>{body+=wp("☐"+o,{after:0,indent:d.reply.type==="noted"&&i===0?'w:firstLine="720"':""})});
+  body+=wp("");
+  const blankCell='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1"/></w:pBdr></w:pPr></w:p>';
+  body+=wtable([
+    [wp("Student’s Name︰",{after:0}),blankCell,wp("",{after:0}),wp("Parent’s Name︰",{after:0}),blankCell],
+    [wp("Class︰",{after:0}),blankCell,wp("",{after:0}),wp("Parent’s Signature︰",{after:0}),blankCell],
+    [wp("Class No.：",{after:0}),blankCell,wp("",{after:0}),wp("Date：",{after:0}),blankCell]
+  ],[2969,2251,265,2430,2575],false);
+  return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="256" w:right="566" w:bottom="426" w:left="567" w:header="297" w:footer="720" w:gutter="0"/></w:sectPr>'+
+    '</w:body></w:document>';
+}
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_TABLE[(c^b)&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function utf8Bytes(s){
+  if(typeof TextEncoder!=="undefined")return new TextEncoder().encode(s);
+  const bin=unescape(encodeURIComponent(s));const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function zipStore(files){
+  const chunks=[];const central=[];let offset=0;
+  for(const f of files){
+    const name=utf8Bytes(f.name);const data=f.bytes||utf8Bytes(f.content);const crc=crc32(data);
+    const head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+    head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+    head.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(head.buffer),name,data);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cenSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],
+    {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function b64Bytes(uri){const bin=atob(uri.split(",")[1]);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+function createDocx(d){
+  return zipStore([
+    {name:"[Content_Types].xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name:"_rels/.rels",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:"word/_rels/document.xml.rels",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:"word/styles.xml",content:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="新細明體"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>'},
+    {name:"word/document.xml",content:documentXml(d)}
+  ]);
+}
+function downloadWord(d){
+  if(!d){$("#savedMsg").textContent="Open a draft first, then download.";return}
+  try{
+    const blob=createDocx(d);
+    const name=("SS"+(d.basic.no||"")+"_"+(d.basic.titleEn||"eNotice")).replace(/[\\/:*?"<>|]+/g," ").trim()+".docx";
+    const url=URL.createObjectURL(blob);
+    const link=$("#wordLink");
+    link.href=url;link.download=name;link.textContent="Save "+name;
+    link.style.display="";
+    $("#savedMsg").textContent="Word file ready: "+name+" — if it does not download automatically, tap the Save button.";
+    link.click();
+  }catch(e){
+    $("#savedMsg").textContent="Sorry, Word generation failed: "+e.message;
+  }
+}
+window.__enotice={createDocx,documentXml,getDrafts:()=>drafts,openDraft};
+renderList();
+</script>
+</body>
+</html>

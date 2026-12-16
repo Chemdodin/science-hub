@@ -232,6 +232,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <div class="card"><span class="tag teal">OLE-07</span><h3>Application for Student Outings</h3><p>Apply for a student outing, with the student list. &#23416;&#29983;&#22806;&#20986;&#27963;&#21205;&#30003;&#35531;&#12290;</p><button class="btn" onclick="fmOpen('outings')">Open form &rarr;</button></div>
 <div class="card"><span class="tag teal">REPORT CARD</span><h3>Request for Data Amendment (Student's Report Card)</h3><p>Request changes to assessment data (AA) or student data (SD / OLE) on report cards.</p><button class="btn" onclick="fmOpen('amendment')">Open form &rarr;</button></div>
 <div class="card"><span class="tag teal">STD-37E</span><h3>Interview Notice (batch)</h3><p>Enter or paste a class list and generate interview notices on the original template, 4 on an A4 page.</p><button class="btn" onclick="fmOpen('interview')">Open form &rarr;</button></div>
+<div class="card"><span class="tag teal">eNOTICE</span><h3>e-Notice Drafting</h3><p>Draft a school notice with live preview, reply slip and Word download.</p><button class="btn" onclick="fmOpen('enotice')">Open form &rarr;</button></div>
 </div>
 
 <div class="fm-panel" id="fm-panel-leave" style="display:none">
@@ -289,6 +290,11 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <button type="button" class="btn secondary" onclick="fmInPasteAdd()" style="margin-top:6px">Add pasted rows</button></div>
 <button class="btn" onclick="fmGenInterview()">Generate notices (PDF)</button>
 <p class="hint fm-status" id="fm-status-interview"></p>
+</div>
+<div class="fm-panel" id="fm-panel-enotice" style="display:none;max-width:none">
+<button class="btn ghost" onclick="fmBack()">&larr; Back to forms</button>
+<h3>e-Notice Drafting</h3>
+<iframe src="enotice.html" title="e-Notice Drafting" style="width:100%;height:calc(100vh - 240px);min-height:640px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>
 </div>
 <div class="fm-sig-modal" id="fmSigModal" style="display:none">
 <div class="fm-sig-box">
