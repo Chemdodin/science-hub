@@ -1603,10 +1603,12 @@ function trMtrDirsHtml(line,d){
   for(const dir of["UP","DOWN"]){
     const trains=(d[dir]||[]).filter(t=>t.valid!=="N");
     if(!trains.length)continue;
-    const dest=line.stations.find(s=>s.code===trains[0].dest)||{tc:trains[0].dest,en:""};
+    const destOf=c=>line.stations.find(s=>s.code===c)||{tc:c,en:""};
+    const dest=destOf(trains[0].dest);
+    const branched=new Set(trains.map(t=>t.dest)).size>1;
     html+=`<div class="tr-dir">往 ${dest.tc} · to ${dest.en}（${trains[0].plat}號月台 Platform ${trains[0].plat}）</div>
       <div class="tr-eta"><span class="${+trains[0].ttnt<=3?"tr-min soon":"tr-min"}">${+trains[0].ttnt<=0?"即將到達":trains[0].ttnt+" <small>分鐘 min</small>"}</span>`+
-      trains.slice(1,4).map(t=>`<span class="tr-next">${t.ttnt} 分鐘</span>`).join("")+"</div>";
+      trains.slice(1,4).map(t=>`<span class="tr-next">${t.ttnt} 分鐘${branched?" · 往"+destOf(t.dest).tc:""}</span>`).join("")+"</div>";
   }
   return html||"<p class='hint'>暫無班次資料 No train data</p>";
 }
