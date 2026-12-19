@@ -173,6 +173,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 .tr-next{color:var(--muted);font-size:14px;font-weight:700}
 .tr-star{float:right;border:0;background:none;font-size:24px;cursor:pointer;color:#C9BBA6;padding:0 2px}
 .tr-star.on{color:var(--yellow)}
+.tr-refresh{float:right;border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer;margin-left:8px}
 .tr-lines{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .tr-lines button{padding:10px 14px;border-radius:999px;border:2px solid #ddd;background:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .tr-lines button.active{color:#fff}
@@ -1484,7 +1485,7 @@ async function trToggleStop(el,i){
   const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
   try{
     const d=await trBusEtaData(co,route,bound,s.id);
-    eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+    eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button><button class="tr-refresh" onclick="trRefreshOpen()">↻ Refresh</button>`+
       (d[0]?`<div class="en">往 ${esc(d[0].dest_tc||"")} · to ${esc(d[0].dest_en||"")}</div>`:"")+trEtaHtml(d);
     trStamp();
   }catch(e){eta.innerHTML="<span class='hint'>未能載入。Could not load.</span>"}
@@ -1499,7 +1500,7 @@ async function trRefreshOpen(){
       const fav={type:"bus",co,route,bound,stop:s.id,stopTc:s.name_tc||"",stopEn:s.name_en||""};
       const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
       const d=await trBusEtaData(co,route,bound,s.id);
-      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button><button class="tr-refresh" onclick="trRefreshOpen()">↻ Refresh</button>`+
         (d[0]?`<div class="en">往 ${esc(d[0].dest_tc||"")} · to ${esc(d[0].dest_en||"")}</div>`:"")+trEtaHtml(d);
     }else{
       const line=MTR_LINES.find(l=>l.code===o.lineCode);
@@ -1507,7 +1508,7 @@ async function trRefreshOpen(){
       const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
       const j=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${o.lineCode}&sta=${o.staCode}&lang=TC`);
       const d=(j.data||{})[o.lineCode+"-"+o.staCode]||{};
-      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button><button class="tr-refresh" onclick="trRefreshOpen()">↻ Refresh</button>`+
         ((j.status&&j.status!==1&&j.message)?`<p class='hint'>${esc(j.message)}</p>`:"")+trMtrDirsHtml(line,d);
     }
     trStamp();
@@ -1528,13 +1529,13 @@ async function trRefreshFavs(){
     try{
       if(f.type==="bus"){
         const d=await trBusEtaData(f.co,f.route,f.bound,f.stop);
-        el.innerHTML=`<button class="tr-star on" onclick='trToggleFav(${JSON.stringify(f)},null)'>★</button>
+        el.innerHTML=`<button class="tr-star on" onclick='trToggleFav(${JSON.stringify(f)},null)'>★</button><button class="tr-refresh" onclick="trRefreshFavs()">↻ Refresh</button>
           <h4>🚌 ${f.route} · ${esc(f.stopTc)}</h4><span class="en">${esc(f.stopEn)}${d[0]?" · 往 "+esc(d[0].dest_tc||"")+" to "+esc(d[0].dest_en||""):""}</span>`+trEtaHtml(d);
       }else{
         const line=MTR_LINES.find(l=>l.code===f.line);const sta=line.stations.find(s=>s.code===f.sta);
         const j=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${f.line}&sta=${f.sta}&lang=TC`);
         const d=(j.data||{})[f.line+"-"+f.sta]||{};
-        el.innerHTML=`<button class="tr-star on" onclick='trToggleFav(${JSON.stringify(f)},null)'>★</button>
+        el.innerHTML=`<button class="tr-star on" onclick='trToggleFav(${JSON.stringify(f)},null)'>★</button><button class="tr-refresh" onclick="trRefreshFavs()">↻ Refresh</button>
           <h4>🚇 ${line.tc} · ${sta.tc}站</h4><span class="en">${line.en} · ${sta.en}</span>`+trMtrDirsHtml(line,d);
       }
     }catch(e){el.innerHTML="<p class='hint'>未能載入。Could not load.</p>"}
@@ -1572,7 +1573,7 @@ async function trToggleStation(el,lineCode,staCode){
   try{
     const j=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${lineCode}&sta=${staCode}&lang=TC`);
     const d=(j.data||{})[lineCode+"-"+staCode]||{};
-    eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+    eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button><button class="tr-refresh" onclick="trRefreshOpen()">↻ Refresh</button>`+
       ((j.status&&j.status!==1&&j.message)?`<p class='hint'>${esc(j.message)}</p>`:"")+trMtrDirsHtml(line,d);
     trStamp();
   }catch(e){eta.innerHTML="<span class='hint'>未能載入。Could not load.</span>"}
