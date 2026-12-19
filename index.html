@@ -1454,6 +1454,23 @@ async function trToggleRoute(card){
     sub.dataset.loaded="1";
   }catch(e){sub.innerHTML="<p class='hint' style='padding:10px 14px'>未能載入車站。Could not load stops.</p>"}
 }
+async function trBusEtaData(co,route,bound,stopId){
+  let data=[];
+  if(co==="KMB"){
+    data=(await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${stopId}/${route}/1`)).data
+      .filter(e=>e.dir===(bound==="outbound"?"O":"I")&&e.eta);
+  }else{
+    data=(await trJson(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${route}`)).data
+      .filter(e=>e.dir===(bound==="outbound"?"O":"I")&&e.eta);
+  }
+  return data.slice(0,3);
+}
+function trEtaHtml(data){
+  if(!data.length)return "<p class='hint'>暫無班次資料 No ETA available</p>";
+  return `<div class="tr-eta"><span class="${trMinClass(data[0].eta)}">${trMins(data[0].eta)}</span>`+
+    data.slice(1).map(e=>`<span class="tr-next">${trMins(e.eta)}</span>`).join("")+
+    (data[0].rmk_tc?`<span class="tr-next">${esc(data[0].rmk_tc)}</span>`:"")+"</div>";
+}
 async function trToggleStop(el,i){
   const card=el.closest(".tr-acc"),eta=el.nextElementSibling;
   const was=eta.classList.contains("show");
