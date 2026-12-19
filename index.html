@@ -1397,7 +1397,7 @@ async function trInit(){
   $("#trLineChips").innerHTML=MTR_LINES.map(l=>`<button style="border-color:${l.color};color:${l.color}" onclick="trLine('${l.code}',this)">${l.tc} ${l.en}</button>`).join("");
   $("#trRoute").addEventListener("keydown",e=>{if(e.key==="Enter")trSearchBus()});
   trRefreshFavs();
-  trTimer=setInterval(()=>{if($("#view-transport").classList.contains("active"))trRefreshFavs()},30000);
+  trTimer=setInterval(()=>{if($("#view-transport").classList.contains("active")){trRefreshFavs();trRefreshOpen()}},30000);
 }
 function trRouteCard(co,d){
   const bound=d.bound==="O"?"outbound":"inbound";
@@ -1476,8 +1476,9 @@ async function trToggleStop(el,i){
   const was=eta.classList.contains("show");
   card.querySelectorAll(".tr-subeta.show").forEach(e=>e.classList.remove("show"));
   card.querySelectorAll(".tr-substop.sel").forEach(e=>e.classList.remove("sel"));
-  if(was)return;
+  if(was){window._trOpen=null;return}
   el.classList.add("sel");eta.classList.add("show");eta.innerHTML="<span class='hint'>載入…</span>";
+  window._trOpen={kind:"bus",el,i};
   const{co,route,bound}=card.dataset;const s=card._stops[i];
   const fav={type:"bus",co,route,bound,stop:s.id,stopTc:s.name_tc||"",stopEn:s.name_en||""};
   const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
@@ -1487,6 +1488,30 @@ async function trToggleStop(el,i){
       (d[0]?`<div class="en">往 ${esc(d[0].dest_tc||"")} · to ${esc(d[0].dest_en||"")}</div>`:"")+trEtaHtml(d);
     trStamp();
   }catch(e){eta.innerHTML="<span class='hint'>未能載入。Could not load.</span>"}
+}
+async function trRefreshOpen(){
+  const o=window._trOpen;if(!o||!document.body.contains(o.el))return;
+  const eta=o.el.nextElementSibling;
+  if(!eta||!eta.classList.contains("show"))return;
+  try{
+    if(o.kind==="bus"){
+      const card=o.el.closest(".tr-acc");const{co,route,bound}=card.dataset;const s=card._stops[o.i];
+      const fav={type:"bus",co,route,bound,stop:s.id,stopTc:s.name_tc||"",stopEn:s.name_en||""};
+      const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
+      const d=await trBusEtaData(co,route,bound,s.id);
+      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+        (d[0]?`<div class="en">往 ${esc(d[0].dest_tc||"")} · to ${esc(d[0].dest_en||"")}</div>`:"")+trEtaHtml(d);
+    }else{
+      const line=MTR_LINES.find(l=>l.code===o.lineCode);
+      const fav={type:"mtr",line:o.lineCode,sta:o.staCode};
+      const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
+      const j=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${o.lineCode}&sta=${o.staCode}&lang=TC`);
+      const d=(j.data||{})[o.lineCode+"-"+o.staCode]||{};
+      eta.innerHTML=`<button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>`+
+        ((j.status&&j.status!==1&&j.message)?`<p class='hint'>${esc(j.message)}</p>`:"")+trMtrDirsHtml(line,d);
+    }
+    trStamp();
+  }catch(e){}
 }
 function trToggleFav(fav,btn){
   let f=trFavs();const key=JSON.stringify(fav);
@@ -1538,8 +1563,9 @@ async function trToggleStation(el,lineCode,staCode){
   const was=eta.classList.contains("show");
   $$("#trMtrResults .tr-subeta.show").forEach(e=>e.classList.remove("show"));
   $$("#trMtrResults .tr-substop.sel").forEach(e=>e.classList.remove("sel"));
-  if(was)return;
+  if(was){window._trOpen=null;return}
   el.classList.add("sel");eta.classList.add("show");eta.innerHTML="<span class='hint'>載入…</span>";
+  window._trOpen={kind:"mtr",el,lineCode,staCode};
   const line=MTR_LINES.find(l=>l.code===lineCode);
   const fav={type:"mtr",line:lineCode,sta:staCode};
   const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
