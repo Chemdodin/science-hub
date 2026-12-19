@@ -1406,7 +1406,7 @@ function trRouteCard(co,d){
 }
 async function trSearchBus(){
   const q=$("#trRoute").value.trim().toUpperCase();if(!q)return;
-  $("#trBusDetail").innerHTML="";$("#trBusResults").innerHTML="<p class='hint'>搜尋中… Searching…</p>";
+  $("#trBusDetail").innerHTML="";$("#trBusDetail").style.display="none";$("#trBusResults").style.display="";$("#trBusResults").innerHTML="<p class='hint'>搜尋中… Searching…</p>";
   try{
     if(!trKmbRoutes)trKmbRoutes=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/route/")).data;
     if(!trCtbRoutes)trCtbRoutes=(await trJson("https://rt.data.gov.hk/v2/transport/citybus/route/CTB")).data;
@@ -1422,6 +1422,7 @@ async function trSearchBus(){
   }catch(e){$("#trBusResults").innerHTML="<p class='hint'>未能載入數據，請再試。Could not load data, please retry.</p>"}
 }
 async function trStops(co,route,bound){
+  $("#trBusResults").style.display="none";$("#trBusDetail").style.display="";
   $("#trBusDetail").innerHTML="<p class='hint'>載入車站… Loading stops…</p>";
   $("#trBusDetail").scrollIntoView({behavior:"smooth"});
   try{
@@ -1438,7 +1439,7 @@ async function trStops(co,route,bound){
       }));
     }
     window._trStops={co,route,bound,stops};
-    $("#trBusDetail").innerHTML=`<h4 style="margin:10px 0">${route} · 揀車站 Choose your stop</h4><div class="tr-stops">`+
+    $("#trBusDetail").innerHTML=`<button class="btn ghost" onclick="trBackRoutes()">← 返回路線 Back to routes</button><h4 style="margin:10px 0">${route} · 揀車站 Choose your stop</h4><div class="tr-stops">`+
       stops.map((s,i)=>`<div class="tr-stop" onclick="trStopEta(${i})">${i+1}. ${esc(s.name_tc||"")}<span class="en">${esc(s.name_en||"")}</span></div>`).join("")+"</div>";
   }catch(e){$("#trBusDetail").innerHTML="<p class='hint'>未能載入車站。Could not load stops.</p>"}
 }
@@ -1470,6 +1471,7 @@ async function trStopEta(i){
     $("#trEtaBox").innerHTML=(d[0]?`<div class="en">往 ${esc(d[0].dest_tc||"")} · to ${esc(d[0].dest_en||"")}</div>`:"")+trEtaHtml(d);trStamp();
   }catch(e){$("#trEtaBox").innerHTML="<p class='hint'>未能載入。Could not load.</p>"}
 }
+function trBackRoutes(){$("#trBusDetail").style.display="none";$("#trBusDetail").innerHTML="";$("#trBusResults").style.display=""}
 function trToggleFav(fav,btn){
   let f=trFavs();const key=JSON.stringify(fav);
   if(f.some(x=>JSON.stringify(x)===key))f=f.filter(x=>JSON.stringify(x)!==key);
@@ -1498,7 +1500,9 @@ async function trRefreshFavs(){
   });
   trStamp();
 }
+function trBackStations(){$("#trMtrDetail").innerHTML="";$("#trMtrResults").style.display=""}
 function trLine(code,btn){
+  $("#trMtrResults").style.display="";
   $$("#trLineChips button").forEach(b=>{b.classList.remove("active");b.style.background="#fff"});
   const line=MTR_LINES.find(l=>l.code===code);
   if(btn){btn.classList.add("active");btn.style.background=line.color}
@@ -1507,7 +1511,7 @@ function trLine(code,btn){
     `<div class="tr-stop" onclick="trStation('${code}','${s.code}')">${s.tc}<span class="en">${s.en}</span></div>`).join("")+"</div>";
 }
 function trStationSearch(){
-  const q=$("#trStation").value.trim().toLowerCase();if(!q){$("#trMtrResults").innerHTML="";return}
+  const q=$("#trStation").value.trim().toLowerCase();$("#trMtrResults").style.display="";$("#trMtrDetail").innerHTML="";if(!q){$("#trMtrResults").innerHTML="";return}
   const hits=[];
   for(const l of MTR_LINES)for(const s of l.stations)
     if(s.tc.includes(q)||s.en.toLowerCase().includes(q))hits.push({l,s});
@@ -1531,7 +1535,8 @@ async function trStation(lineCode,staCode){
   const line=MTR_LINES.find(l=>l.code===lineCode);const sta=line.stations.find(s=>s.code===staCode);
   const fav={type:"mtr",line:lineCode,sta:staCode};
   const isFav=trFavs().some(f=>JSON.stringify(f)===JSON.stringify(fav));
-  $("#trMtrDetail").innerHTML=`<div class="tr-card"><button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>
+  $("#trMtrResults").style.display="none";
+  $("#trMtrDetail").innerHTML=`<button class="btn ghost" onclick="trBackStations()">← 返回車站 Back to stations</button><div class="tr-card" style="margin-top:10px"><button class="tr-star ${isFav?"on":""}" onclick='trToggleFav(${JSON.stringify(fav)},this)'>★</button>
     <h4><span style="color:${line.color}">●</span> ${sta.tc}站 · ${line.tc}</h4><span class="en">${sta.en} · ${line.en}</span><div id="trMtrBox">載入…</div></div>`;
   $("#trMtrDetail").scrollIntoView({behavior:"smooth"});
   try{
