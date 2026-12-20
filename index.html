@@ -201,6 +201,11 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 .tr-dd label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 4px}
 .tr-dd select{width:100%;padding:14px 10px;border:2px solid var(--teal);border-radius:14px;font-size:16px;font-weight:700;background:#fff;color:var(--ink)}
 .tr-linepill{display:inline-block;color:#fff;font-weight:800;font-size:14px;padding:6px 16px;border-radius:999px}
+.tr-busrow{display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid #fff1d6}
+.tr-busrow .m{font-size:26px;font-weight:900;color:var(--teal);min-width:118px}
+.tr-busrow.first .m{font-size:40px}
+.tr-busrow .m.soon{color:#d92d20}
+.tr-busrow .c{color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -1472,13 +1477,17 @@ async function trBusEtaData(co,route,bound,stopId){
     data=(await trJson(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${route}`)).data
       .filter(e=>e.dir===(bound==="outbound"?"O":"I")&&e.eta);
   }
-  return data.slice(0,3);
+  return data.slice(0,5);
 }
 function trEtaHtml(data){
-  if(!data.length)return "<p class='hint'>暫無班次資料 No ETA available</p>";
-  return `<div class="tr-eta"><span class="${trMinClass(data[0].eta)}">${trMins(data[0].eta)}</span>`+
-    data.slice(1).map(e=>`<span class="tr-next">${trMins(e.eta)}</span>`).join("")+
-    (data[0].rmk_tc?`<span class="tr-next">${esc(data[0].rmk_tc)}</span>`:"")+"</div>";
+  const fresh=data.filter(e=>new Date(e.eta)-Date.now()>-60000).slice(0,3);
+  if(!fresh.length)return "<p class='hint'>暫無班次資料 No ETA available</p>";
+  return fresh.map((e,i)=>{
+    const mins=Math.round((new Date(e.eta)-Date.now())/60000);
+    const clock=new Date(e.eta).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});
+    const label=mins<=0?"即將到達":mins+" 分鐘";
+    return `<div class="tr-busrow${i===0?" first":""}"><span class="m${mins<=3?" soon":""}">${label}</span><span class="c">（${clock} 到站）</span></div>`;
+  }).join("")+(fresh[0].rmk_tc?`<p class='hint' style="margin:6px 0 0">${esc(fresh[0].rmk_tc)}</p>`:"");
 }
 async function trToggleStop(el,i){
   const card=el.closest(".tr-acc"),eta=el.nextElementSibling;
