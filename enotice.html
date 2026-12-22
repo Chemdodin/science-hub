@@ -45,7 +45,7 @@ table.details ul{margin:0;padding-left:18px}
 .cutline .dash{flex:1;border-top:1.5px dashed #111}
 
 .reply h3{text-align:center;margin:0 0 10px}
-.reply .opt{margin:8px 0}
+.reply .opt{margin:8px 0;padding-left:30px;text-indent:-30px}
 .reply .fields{display:grid;grid-template-columns:1.15fr .9fr .1fr .95fr 1fr;gap:12px 6px;margin-top:16px;align-items:end}
 .reply .fields .blank{border-bottom:1px solid #111;height:1.1em}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -174,15 +174,30 @@ function fmtDateLong(iso){
   const d=new Date(iso+"T00:00:00");
   return isNaN(d)?iso:d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
 }
+
+function fmtDatesInText(s){
+  const months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11,jan:0,feb:1,mar:2,apr:3,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+  const fmt=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  return String(s??"")
+    .replace(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g,(m,y,mo,da)=>fmt(new Date(+y,+mo-1,+da)))
+    .replace(/\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{4})\b/gi,(m,da,mo,y)=>fmt(new Date(+y,months[mo.toLowerCase()],+da)))
+    .replace(/(?<!Monday, |Tuesday, |Wednesday, |Thursday, |Friday, |Saturday, |Sunday, )\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2}),?\s+(\d{4})\b/gi,(m,mo,da,y)=>fmt(new Date(+y,months[mo.toLowerCase()],+da)));
+}
+function targetZh(t){
+  t=String(t||"").trim();if(!t)return"";
+  if(/[\u4e00-\u9fff]/.test(t))return t.replace(/^\(|\)$/g,"");
+  if(/individual/i.test(t))return"個別學生適用";
+  return t;
+}
 function valueHtml(v){
-  const lines=String(v||"").split("\n").filter(x=>x.trim()!=="");
+  const lines=String(fmtDatesInText(v||"")).split("\n").filter(x=>x.trim()!=="");
   if(lines.length&&lines.every(x=>x.trim().startsWith("-")))
-    return"<ul>"+lines.map(x=>"<li>"+esc(x.trim().replace(/^-\s*/,""))+"</li>").join("")+"</ul>";
-  return lines.map(x=>esc(x)).join("<br>");
+    return"<ul>"+lines.map(x=>"<li>"+esc(fmtDatesInText(x.trim().replace(/^-\s*/,"")))+"</li>").join("")+"</ul>";
+  return lines.map(x=>esc(fmtDatesInText(x))).join("<br>");
 }
 function closingText(d){
   const parts=[];
-  if(d.closing.deadline)parts.push("Please sign the eNotice on or before "+fmtDate(d.closing.deadline)+".");
+  if(d.closing.deadline)parts.push("Please sign the eNotice on or before "+fmtDateLong(d.closing.deadline)+".");
   if(d.closing.contact)parts.push("Should you have any enquiries, please contact "+d.closing.contact+(d.closing.phone?" at "+d.closing.phone:"")+".");
   return parts.join(" ");
 }
@@ -204,7 +219,7 @@ function replyOptions(d){
 }
 function elementHtml(el){
   if(el.type==="paragraph"){
-    return (el.heading?"<h3>"+esc(el.heading)+"</h3>":"")+(el.text?"<p>"+esc(el.text).replace(/\n/g,"<br>")+"</p>":"");
+    return (el.heading?"<h3>"+esc(el.heading)+"</h3>":"")+(el.text?"<p>"+esc(fmtDatesInText(el.text)).replace(/\n/g,"<br>")+"</p>":"");
   }
   if(el.type==="details"){
     const rows=el.rows.filter(r=>r.label||r.value);
@@ -219,12 +234,12 @@ function renderPreview(){
   const b=d.basic;
   const left=LEFT_SIGNATORIES.find(s=>s.name===d.signatoryLeft);
   const sigs=[left||{name:"",title:""},...FIXED_SIGNATORIES];
-  const title="Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]")+(b.target?" ("+b.target+")":"");
+  const title="Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]");
   $("#preview").innerHTML=
     '<div class="letterhead-space">Letterhead space — to be added in Word</div>'+
     '<div class="refrow"><span>Our Ref.: Adm Cir/'+esc(b.no||"___")+'/2627</span><span>'+esc(fmtDate(b.date))+'</span></div>'+
     '<div class="notice-title">'+esc(title)+'</div>'+
-    (b.titleZh?'<div class="notice-title-zh">'+esc(b.titleZh)+'</div>':'<div style="height:14px"></div>')+
+    (b.titleZh?'<div class="notice-title-zh">'+esc(b.titleZh)+(b.target?"（"+esc(targetZh(b.target))+"）":"")+'</div>':'<div style="height:14px"></div>')+
     
     d.elements.map(elementHtml).join("")+
     (closingText(d)?"<p>"+esc(closingText(d))+"</p>":"")+
@@ -232,7 +247,7 @@ function renderPreview(){
     '<div class="sigrow">'+sigs.map(s=>'<div><div class="line"></div><div class="name">'+esc(s.name||" ")+'</div><div class="title">'+esc(s.title).replace(/\n/g,"<br>")+'</div></div>').join("")+'</div>'+
     '<div class="reply"><div class="cutline"><span style="font-size:15px">✂</span><span class="dash"></span></div><h3>\u{1F65E} Reply Slip '+(b.no||"")+' \u{1F65C}</h3>'+
     (d.closing.deadline?'<p style="text-align:center;font-weight:700">(Please sign the eNotice on or before '+esc(fmtDateLong(d.closing.deadline))+')</p>':"")+
-    replyOptions(d).map(o=>'<div class="opt">☐'+esc(o)+'</div>').join("")+
+    replyOptions(d).map(o=>'<div class="opt">☐&emsp;'+esc(o)+'</div>').join("")+
     '<div class="fields"><span>Student’s Name︰</span><span class="blank"></span><span></span><span>Parent’s Name︰</span><span class="blank"></span>'+
     '<span>Class︰</span><span class="blank"></span><span></span><span>Parent’s Signature︰</span><span class="blank"></span>'+
     '<span>Class No.：</span><span class="blank"></span><span></span><span>Date：</span><span class="blank"></span></div></div>';
@@ -402,7 +417,7 @@ function wtable(rows,widths,borders=true){
     (borders&&borders.cellMar?'<w:tblCellMar><w:top w:w="57" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="57" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>':"")+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+trs+'</w:tbl>'+wp("",{after:0});
 }
 function valueWord(v){
-  const lines=String(v||"").split("\n").filter(x=>x.trim()!=="");
+  const lines=String(fmtDatesInText(v||"")).split("\n").filter(x=>x.trim()!=="");
   if(!lines.length)return wp("",{after:0});
   return lines.map(x=>{
     const s=x.trim();
@@ -420,13 +435,13 @@ function documentXml(d){
   body+=wp("Our Ref.： Adm Cir/"+(b.no||"___")+"/2627",{after:0});
   body+=wp(fmtDate(b.date),{align:"right",after:0});
   body+=wp("",{after:0});
-  body+=wp("Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]")+(b.target?" ("+b.target+")":""),{bold:true,underline:true,align:"center",after:0});
-  if(b.titleZh)body+=wp(b.titleZh,{align:"center",after:0});
+  body+=wp("Secondary School Notice "+(b.no||"___")+": "+(b.titleEn||"[Title]"),{bold:true,underline:true,align:"center",after:0});
+  if(b.titleZh)body+=wp(b.titleZh+(b.target?"（"+targetZh(b.target)+"）":""),{align:"center",after:0});
   body+=wp("",{after:0});
   for(const el of d.elements){
     if(el.type==="paragraph"){
       if(el.heading)body+=wp(el.heading,{bold:true,after:80});
-      if(el.text)body+=wp(el.text);
+      if(el.text)body+=wp(fmtDatesInText(el.text));
     }else if(el.type==="details"){
       const rows=el.rows.filter(r=>r.label||r.value)
         .map(r=>[wp(r.label,{bold:true,after:0,line:260}),valueWord(r.value)]);
@@ -444,7 +459,7 @@ function documentXml(d){
   body+=wp("",{align:"center",after:0,runs:[{text:"\uF09A",font:"Wingdings",size:24},{text:"Reply Slip "+(b.no||""),bold:true,size:22},{text:"\uF09B",font:"Wingdings",size:24}]});
   if(d.closing.deadline)body+=wp("(Please sign the eNotice on or before "+fmtDateLong(d.closing.deadline)+")",{bold:true,align:"center",after:0});
   body+=wp("",{after:0});
-  replyOptions(d).forEach((o,i)=>{body+=wp("☐"+o,{after:0,indent:d.reply.type==="noted"&&i===0?'w:firstLine="720"':""})});
+  replyOptions(d).forEach((o,i)=>{body+=wp("☐\t"+o,{after:0,indent:'w:left="360" w:hanging="360"'})});
   body+=wp("");
   const blankCell='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1"/></w:pBdr></w:pPr></w:p>';
   body+=wtable([
