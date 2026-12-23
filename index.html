@@ -614,7 +614,7 @@ function renderTodo(){
   const assigned=DATA.followups.filter(f=>!name||f.owner.toLowerCase().includes(name.toLowerCase())||f.owner.toLowerCase().includes("all"));
   $("#assignedList").innerHTML=assigned.map(f=>`<div class="todo"><span>•</span><div><b>${esc(f.task)}</b><br><span class="hint">Owner: ${esc(f.owner)} • Due ${fmt(f.due)} • Assigned by ${esc(f.by||"")} • ${esc(f.status||"")}</span></div></div>`).join("")||"<p>None.</p>";
 }
-function showView(v){$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));window.scrollTo({top:0,behavior:"smooth"});if(v==="calendar")renderCal();if(v==="todo")renderTodo();}
+function showView(v){const _h=v!=="today";document.querySelector(".topbar").style.display=_h?"none":"";document.querySelector(".marquee").style.display=_h?"none":"";$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$$(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));window.scrollTo({top:0,behavior:"smooth"});if(v==="calendar")renderCal();if(v==="todo")renderTodo();}
 $$(".nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 /* PD dropdowns: click a button to open, click outside / Esc to close, tick as many as you like */
 $$(".dd-btn").forEach(btn=>btn.onclick=e=>{e.stopPropagation();const dd=btn.closest(".dd");const was=dd.classList.contains("open");$$(".dd").forEach(d=>d.classList.remove("open"));if(!was)dd.classList.add("open");});
