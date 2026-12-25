@@ -348,6 +348,7 @@ function trMtrDirsHtml(line,d){
 }
 
 
+function trFuzzy(name,q){if(!q)return false;if(name.includes(q))return true;let i=0;for(const c of name){if(c===q[i])i++;if(i===q.length)return true}return false}
 /* ----- Direct point-to-point (same route, no transfer) ----- */
 async function trSearchDirect(){
   const from=$("#trFrom").value.trim(),to=$("#trTo").value.trim();
@@ -374,7 +375,7 @@ async function trSearchDirect(){
     // KMB direct
     if(!trKmbStops){const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;trKmbStops={};for(const s of all)trKmbStops[s.stop]=s}
     const stops=Object.values(trKmbStops);
-    const match=(s,q)=>s.name_tc.includes(q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
+    const match=(s,q)=>trFuzzy(s.name_tc,q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
     const fromStops=stops.filter(s=>match(s,from)).slice(0,6);
     const toIds=new Set(stops.filter(s=>match(s,to)).map(s=>s.stop));
     const seen=new Set();
@@ -481,7 +482,7 @@ async function trToggleGmbStop(el,i){
 async function trSearchTransfer(from,to,box){
   if(!trKmbStops){const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;trKmbStops={};for(const s of all)trKmbStops[s.stop]=s}
   const stops=Object.values(trKmbStops);
-  const match=(s,q)=>s.name_tc.includes(q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
+  const match=(s,q)=>trFuzzy(s.name_tc,q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
   const fromStops=stops.filter(s=>match(s,from)).slice(0,4);
   const toStops=stops.filter(s=>match(s,to)).slice(0,4);
   if(!fromStops.length||!toStops.length)return[];
@@ -591,7 +592,7 @@ async function trCrossTransfer(from,to){
   const out=[];
   if(!trKmbStops){const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;trKmbStops={};for(const s of all)trKmbStops[s.stop]=s}
   const stops=Object.values(trKmbStops);
-  const match=(s,q)=>s.name_tc.includes(q);
+  const match=(s,q)=>trFuzzy(s.name_tc,q);
   async function routesAt(stop){
     try{const etas=(await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${stop.stop}`)).data||[];
       const m={};for(const e of etas){const k=e.route+"|"+e.dir;if(!m[k])m[k]={route:e.route,dir:e.dir,etas:[]};if(e.eta)m[k].etas.push(e)}
@@ -665,8 +666,8 @@ async function trWalkTransfer(from,to){
   async function routeStops(route,dir){
     try{return (await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${route}/${dir==="O"?"outbound":"inbound"}/1`)).data||[]}catch(e){return[]}
   }
-  const fromStops=stops.filter(s=>s.name_tc.includes(from)).slice(0,3);
-  const toStops=stops.filter(s=>s.name_tc.includes(to)).slice(0,3);
+  const fromStops=stops.filter(s=>trFuzzy(s.name_tc,from)).slice(0,3);
+  const toStops=stops.filter(s=>trFuzzy(s.name_tc,to)).slice(0,3);
   const leg1=[],leg2=[];
   await Promise.all(fromStops.map(async fs=>{
     await Promise.all((await routesAt(fs)).slice(0,15).map(async r=>{
