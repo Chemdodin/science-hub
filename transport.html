@@ -69,7 +69,7 @@ footer a{color:inherit;text-decoration:none;cursor:default}
 <h1>Transport 交通</h1>
 
 
-<div class="tr-seg"><button id="trSegBus" class="active" onclick="trMode('bus')">🚌 Bus 巴士</button><button id="trSegMtr" onclick="trMode('mtr')">🚇 MTR 港鐵</button></div>
+<div class="tr-seg"><button id="trSegBus" class="active" onclick="trMode('bus')">🚌 Bus 巴士</button><button id="trSegMtr" onclick="trMode('mtr')">🚇 MTR 港鐵</button><button id="trSegDirect" onclick="trMode('direct')">🧭 直達 Direct</button></div>
 <div id="trFavs"></div>
 <div id="trBus">
 <div class="tr-search"><input id="trRoute" type="text" placeholder="路線 Route e.g. 89C" autocomplete="off"><button onclick="trSearchBus()">Search</button></div>
@@ -82,6 +82,11 @@ footer a{color:inherit;text-decoration:none;cursor:default}
 </div>
 <div class="tr-search"><input id="trStation" type="text" placeholder="或者打站名搜尋 Search station e.g. 沙田" autocomplete="off" oninput="trStationSearch()"></div>
 <div id="trMtrResults"></div>
+</div>
+<div id="trDirect" style="display:none">
+<div class="tr-search"><input id="trFrom" type="text" placeholder="起點 From e.g. 福安花園" autocomplete="off"></div>
+<div class="tr-search"><input id="trTo" type="text" placeholder="終點 To e.g. 觀塘" autocomplete="off"><button onclick="trSearchDirect()">Search</button></div>
+<div id="trDirectResults"></div>
 </div>
 <p class="tr-updated" id="trUpdated"></p>
 
@@ -103,8 +108,8 @@ const trMinClass=eta=>((new Date(eta)-Date.now())/60000<=3)?"tr-min soon":"tr-mi
 async function trJson(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
 function trStamp(){$("#trUpdated").textContent="更新 Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · 每30秒自動更新 Auto-refresh 30s"}
 function trMode(m){
-  $("#trSegBus").classList.toggle("active",m==="bus");$("#trSegMtr").classList.toggle("active",m==="mtr");
-  $("#trBus").style.display=m==="bus"?"":"none";$("#trMtr").style.display=m==="mtr"?"":"none";
+  $("#trSegBus").classList.toggle("active",m==="bus");$("#trSegMtr").classList.toggle("active",m==="mtr");$("#trSegDirect").classList.toggle("active",m==="direct");
+  $("#trBus").style.display=m==="bus"?"":"none";$("#trMtr").style.display=m==="mtr"?"":"none";$("#trDirect").style.display=m==="direct"?"":"none";
 }
 async function trInit(){
   if(trStarted){trRefreshFavs();return}
@@ -328,6 +333,60 @@ function trMtrDirsHtml(line,d){
 }
 
 
+/* ----- Direct point-to-point (same route, no transfer) ----- */
+async function trSearchDirect(){
+  const from=$("#trFrom").value.trim(),to=$("#trTo").value.trim();
+  const box=$("#trDirectResults");
+  if(!from||!to){box.innerHTML="<p class='hint'>請輸入起點同終點 Enter origin and destination</p>";return}
+  box.innerHTML="<p class='hint'>搜尋直達路線… Searching direct routes…</p>";
+  const results=[];
+  try{
+    // MTR direct
+    for(const line of MTR_LINES){
+      const fi=line.stations.findIndex(s=>s.tc.includes(from)||s.en.toLowerCase().includes(from.toLowerCase()));
+      const ti=line.stations.findIndex(s=>s.tc.includes(to)||s.en.toLowerCase().includes(to.toLowerCase()));
+      if(fi>=0&&ti>=0&&fi!==ti){
+        const dir=ti>fi?"DOWN":"UP";
+        try{
+          const d=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${line.code}&sta=${line.stations[fi].code}&lang=TC`);
+          const rec=d.data&&d.data[line.code+"-"+line.stations[fi].code];
+          const trains=(rec&&rec[dir]||[]).filter(t=>t.valid!=="N").slice(0,3);
+          results.push({kind:"mtr",title:`🚇 ${line.tc} ${line.en}`,sub:`${line.stations[fi].tc} → ${line.stations[ti].tc}（${Math.abs(ti-fi)} 站）`,
+            eta:trains.map(t=>({eta:t.time,rmk_tc:""}))});
+        }catch(e){}
+      }
+    }
+    // KMB direct
+    if(!trKmbStops){const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;trKmbStops={};for(const s of all)trKmbStops[s.stop]=s}
+    const stops=Object.values(trKmbStops);
+    const match=(s,q)=>s.name_tc.includes(q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
+    const fromStops=stops.filter(s=>match(s,from)).slice(0,6);
+    const toIds=new Set(stops.filter(s=>match(s,to)).map(s=>s.stop));
+    const seen=new Set();
+    await Promise.all(fromStops.map(async fs=>{
+      let etas=[];try{etas=(await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${fs.stop}`)).data||[]}catch(e){return}
+      const cand={};
+      for(const e of etas){const k=e.route+"|"+e.dir;if(e.eta&&!cand[k])cand[k]=[];if(e.eta)cand[k].push(e)}
+      await Promise.all(Object.keys(cand).map(async k=>{
+        if(seen.has(k+"|"+fs.stop))return;seen.add(k+"|"+fs.stop);
+        const [route,dir]=k.split("|");const bound=dir==="O"?"outbound":"inbound";
+        try{
+          const rs=(await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${route}/${bound}/1`)).data||[];
+          const fi=rs.findIndex(r=>r.stop===fs.stop);
+          const ti=rs.findIndex((r,i)=>i>fi&&toIds.has(r.stop));
+          if(fi>=0&&ti>fi){
+            const dest=trKmbStops[rs[ti].stop];
+            results.push({kind:"bus",title:`🚌 九巴 KMB ${route} · 往 ${cand[k][0].dest_tc||""}`,
+              sub:`${fs.name_tc} → ${dest?dest.name_tc:to}（${ti-fi} 站）`,eta:cand[k]});
+          }
+        }catch(e){}
+      }));
+    }));
+  }catch(e){}
+  if(!results.length){box.innerHTML="<p class='hint'>搵唔到直達路線（只查同一條線、唔包轉車）。試吓打站名全名，或者改用 Bus／MTR 分開查。No direct route found.</p>";return}
+  box.innerHTML=results.map(r=>`<div class="tr-card"><h4>${esc(r.title)}</h4><span class="en">${esc(r.sub)}</span>${trEtaHtml(r.eta)}</div>`).join("");
+  trStamp();
+}
 trInit();
 </script>
 </body>
