@@ -420,7 +420,7 @@ async function trSearchDirect(){
     const allTr=[...ctrs,...mtrs,...gtrs,...wtrs,
       ...trs.map(x=>({title:`🚌 ${x.a.r.route} → 轉 ${x.b.r.route}`,
         sub:`${x.a.fs.name_tc} 上車（${x.leg1Stops} 站）→ ${x.transfer?x.transfer.name_tc:""} 落車轉乘 → ${x.b.r.route}（${x.leg2Stops} 站）→ ${x.b.ts.name_tc}`,
-        total:x.total,eta:x.a.r.etas,eta2:x.b.r.etas,lat:x.transfer?x.transfer.lat:null,lon:x.transfer?x.transfer.long:null}))];
+        total:x.total,eta:x.a.r.etas,eta2:x.b.r.etas,fareLegs:[{route:x.a.r.route,dir:x.a.r.dir,on:x.a.fi+1,off:x.a.fi+1+x.leg1Stops},{route:x.b.r.route,dir:x.b.r.dir,on:x.b.ti+1-x.leg2Stops,off:x.b.ti+1}],lat:x.transfer?x.transfer.lat:null,lon:x.transfer?x.transfer.long:null}))];
     allTr.forEach(x=>{x.estMin=Math.round(x.total*2.5+5+(x.walkM?x.walkM/80:0))});
     allTr.sort((a,b)=>a.estMin-b.estMin);
     await trLoadFares();
@@ -703,7 +703,7 @@ async function trWalkTransfer(from,to){
     }
     if(best)out.push({title:`🚌 ${a.r.route} → 步行轉 🚌 ${b.r.route}`,
       sub:`${a.fs.name_tc} 上車（${best.i-a.fi} 站）→ ${best.sa.name_tc} 落車，步行約 ${best.d} 米去 ${best.sb.name_tc} → ${b.r.route}（${b.ti-best.j} 站）→ ${b.ts.name_tc}`,
-      total:best.total,eta:a.r.etas,walkM:best.d});
+      total:best.total,eta:a.r.etas,eta2:b.r.etas,walkM:best.d,lat:best.sa.lat,lon:best.sa.long,fareLegs:[{route:a.r.route,dir:a.r.dir,on:a.fi+1,off:best.i+1},{route:b.r.route,dir:b.r.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
   return out.slice(0,3);
@@ -711,8 +711,22 @@ async function trWalkTransfer(from,to){
 let _tt=0,_tn=0;document.getElementById("trTitle").addEventListener("click",()=>{const n=Date.now();if(n-_tt>1500)_tn=0;_tt=n;if(++_tn>=3)location.href="https://muse.ai"});
 /* ----- Timeline rendering with map, fare, tap-station ETA ----- */
 let trFares=null;
-async function trLoadFares(){if(!trFares)try{trFares=await trJson("fare-index.json")}catch(e){trFares={}}return trFares}
-function trFareOf(title){
+let trFareSec=null;
+async function trLoadFares(){if(!trFares)try{trFares=await trJson("fare-index.json")}catch(e){trFares={}}
+  if(!trFareSec)try{trFareSec=await trJson("fare-section.json")}catch(e){trFareSec={}}return trFares}
+function trSectionFare(leg){
+  if(!trFareSec)return null;
+  const rec=trFareSec[leg.route+"|"+(leg.dir==="O"?1:2)];
+  if(!rec||!rec.f[leg.on])return null;
+  let price=null;for(const [off,p] of rec.f[leg.on]){if(leg.off>=off)price=p}
+  return price;
+}
+function trFareOf(title,x){
+  if(x&&x.fareLegs&&x.fareLegs.length){
+    let sum=0,ok=true;
+    for(const leg of x.fareLegs){const p=trSectionFare(leg);if(p==null){ok=false;break}sum+=p}
+    if(ok)return sum;
+  }
   if(!trFares)return null;
   const codes=title.match(/[0-9]+[A-Z]*/g)||[];
   let sum=0,found=0;
@@ -721,7 +735,7 @@ function trFareOf(title){
 }
 function trTimelineHtml(x){
   const segs=x.sub.split("→").map(s=>s.trim()).filter(Boolean);
-  const fare=trFareOf(x.title);
+  const fare=trFareOf(x.title,x);
   const rows=segs.map((s,i)=>{
     const color=i===0?"#d63031":(i===segs.length-1?"#2563eb":"#16a34a");
     const etaHtml=(i===0&&x.eta&&x.eta.length)?trEtaHtml(x.eta):((i>0&&x.eta2&&x.eta2.length&&i===segs.length-2)?trEtaHtml(x.eta2):"");
@@ -732,7 +746,7 @@ function trTimelineHtml(x){
   const lat=x.lat||22.32,lon=x.lon||114.17;
   const map=`<iframe class="tr-map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.03}%2C${lat-0.02}%2C${lon+0.03}%2C${lat+0.02}&layer=mapnik&marker=${lat}%2C${lon}"></iframe>`;
   return `<div class="tr-card tr-tl"><div class="tr-tl-head">${esc(x.title)}</div>
-    <div class="tr-tl-bar"><span>車程約 ${x.estMin} 分鐘</span><span>車資約 ${fare!=null?"$"+fare.toFixed(1)+"（全程票價總和，未計轉乘優惠）":"$--"}</span></div>
+    <div class="tr-tl-bar"><span>車程約 ${x.estMin} 分鐘</span><span>車資約 ${fare!=null?"$"+fare.toFixed(1)+"（分段票價，未計轉乘優惠）":"$--"}</span></div>
     ${map}${rows}</div>`;
 }
 trInit();
