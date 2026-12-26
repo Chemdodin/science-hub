@@ -426,12 +426,9 @@ async function trSearchDirect(){
   trStamp();
   const tbox=document.createElement("div");tbox.innerHTML="<p class='hint'>搜尋一轉車路線… Searching one-transfer routes…</p>";box.appendChild(tbox);
   try{
-    const trs=await trSearchTransfer(from,to,box);
-    const mtrs=await trMtrTransfer(from,to);
-    const gtrs=await trGmbTransfer(from,to).catch(()=>[]);
-    const ctrs=await trCrossTransfer(from,to).catch(()=>[]);
-    const wtrs=await trWalkTransfer(from,to).catch(()=>[]);
-    const ctb=await trCtbTransfer(from,to).catch(()=>({direct:[],transfer:[]}));
+    const [mtrs,gtrs,ctrs,kmbIdx,ctb]=await Promise.all([trMtrTransfer(from,to).catch(()=>[]),trGmbTransfer(from,to).catch(()=>[]),trCrossTransfer(from,to).catch(()=>[]),trKmbIdxTransfer(from,to).catch(()=>({direct:[],transfer:[]})),trCtbTransfer(from,to).catch(()=>({direct:[],transfer:[]}))]);
+    const trs=[];
+    const wtrs=kmbIdx.transfer;
     const allTr=[...ctrs,...mtrs,...gtrs,...wtrs,...ctb.transfer,
       ...trs.map(x=>({title:`🚌 ${x.a.r.route} → 轉 ${x.b.r.route}`,
         sub:`${x.a.fs.name_tc} 上車（${x.leg1Stops} 站）→ ${x.transfer?x.transfer.name_tc:""} 落車轉乘 → ${x.b.r.route}（${x.leg2Stops} 站）→ ${x.b.ts.name_tc}`,
@@ -821,6 +818,49 @@ function trListRowHtml(x){
     <div class="tr-listmeta"><span>$${x.fare!=null?x.fare.toFixed(1):"--"}</span><span>步行 ${x.walkM||0}米</span><span>${x.estMin}分鐘</span></div>
     <div class="tr-listmain" onclick="this.nextElementSibling.classList.toggle('show')"><span>${esc(routes)}</span><span class="tr-chev">›</span></div>
     <div class="tr-tl-body">${trTimelineHtml(x)}</div></div>`;
+}
+/* ----- Fast KMB index transfer (TD data, no live route-stop fetching) ----- */
+let trKmbIndex=null;
+async function trKmbIdxTransfer(from,to){
+  if(!trKmbIndex)trKmbIndex=await trJson("kmb-index.json");
+  const norm=s=>s.replace(/[（(].*?[）)]/g,"").trim();
+  const direct=[],out=[];
+  const leg1=[],leg2=[];
+  for(const d of trKmbIndex){
+    const fi=d.stops.findIndex(s=>trFuzzy(s.tc,from));
+    const ti=d.stops.findIndex(s=>trFuzzy(s.tc,to));
+    if(fi>=0&&ti>fi)direct.push({title:`🚌 ${d.route} · 往 ${d.dest}`,
+      sub:`${d.stops[fi].tc} 上車（${ti-fi} 站）→ ${d.stops[ti].tc}`,total:ti-fi,
+      fareLegs:[{route:d.route,dir:d.dir,on:fi+1,off:ti+1}]});
+    if(fi>=0)leg1.push({d,fi});
+    if(ti>0)leg2.push({d,ti});
+  }
+  for(const a of leg1)for(const b of leg2){
+    if(a.d.route===b.d.route)continue;
+    let best=null;
+    for(let i=a.fi+1;i<a.d.stops.length;i++){
+      const sa=a.d.stops[i];
+      for(let j=0;j<b.ti;j++){
+        const sb=b.d.stops[j];
+        let walk=0;
+        if(norm(sa.tc)!==norm(sb.tc)){
+          if(sa.lat==null||sb.lat==null)continue;
+          walk=Math.round(trDistM({lat:sa.lat,long:sa.lon},{lat:sb.lat,long:sb.lon}));
+          if(walk>400)continue;
+        }
+        const total=(i-a.fi)+(b.ti-j);
+        if(!best||total<best.total)best={i,j,total,walk};
+      }
+    }
+    if(best)out.push({title:`🚌 ${a.d.route} → ${best.walk?"步行轉":"轉"} 🚌 ${b.d.route}`,
+      sub:`${a.d.stops[a.fi].tc} 上車（${best.i-a.fi} 站）→ ${a.d.stops[best.i].tc} 落車${best.walk?`，步行約 ${best.walk} 米（約 ${Math.max(1,Math.round(best.walk/80))} 分鐘）去 ${b.d.stops[best.j].tc}`:"轉乘"} → ${b.d.route}（${b.ti-best.j} 站）→ ${b.d.stops[b.ti].tc}`,
+      total:best.total,walkM:best.walk,
+      fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
+  }
+  out.sort((x,y)=>x.total-y.total);
+  const seen=new Set(),ded=[];
+  for(const x of out){if(seen.has(x.title))continue;seen.add(x.title);ded.push(x)}
+  return {direct:direct.slice(0,6),transfer:ded.slice(0,20)};
 }
 trInit();
 </script>
