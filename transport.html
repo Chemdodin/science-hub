@@ -443,7 +443,7 @@ async function trSearchDirect(){
     trAllTr=allTr;
     const mhtml=`<div class="tr-sortbar"><button class="tr-sorttab active" onclick="trSortTr('time',this)">最短車程</button><button class="tr-sorttab" onclick="trSortTr('price',this)">最少車費</button></div><div id="trTrList">${[...allTr].sort((a,b)=>a.estMin-b.estMin).map(x=>trListRowHtml(x)).join("")}</div>`;
     const ctbHtml=ctb.direct.map(x=>{x.estMin=Math.round(x.total*2.5);return trTimelineHtml(x)}).join("");
-    tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車 One transfer · 全部 ${allTr.length} 個選擇</h4>"+mhtml)
+    tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車 One transfer</h4>"+mhtml)
       :"<p class='hint'>搵唔到一轉車路線 No one-transfer route found</p>");
   }catch(e){tbox.innerHTML="<p class='hint'>一轉車搜尋未能載入 Could not load transfer search</p>"}
 }
@@ -510,8 +510,8 @@ async function trSearchTransfer(from,to,box){
   if(!trKmbStops){const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;trKmbStops={};for(const s of all)trKmbStops[s.stop]=s}
   const stops=Object.values(trKmbStops);
   const match=(s,q)=>trFuzzy(s.name_tc,q)||(s.name_en||"").toLowerCase().includes(q.toLowerCase());
-  const fromStops=stops.filter(s=>match(s,from)).slice(0,4);
-  const toStops=stops.filter(s=>match(s,to)).slice(0,4);
+  const fromStops=stops.filter(s=>match(s,from)).slice(0,8);
+  const toStops=stops.filter(s=>match(s,to)).slice(0,8);
   if(!fromStops.length||!toStops.length)return[];
   async function routesAt(stop){
     try{const etas=(await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${stop.stop}`)).data||[];
@@ -527,27 +527,31 @@ async function trSearchTransfer(from,to,box){
     Promise.all(toStops.map(async ts=>({ts,routes:await routesAt(ts)})))]);
   // downstream stops per origin route
   const leg1=[];
-  await Promise.all(fromRoutes.flatMap(({fs,routes})=>routes.slice(0,25).map(async r=>{
+  await Promise.all(fromRoutes.flatMap(({fs,routes})=>routes.slice(0,40).map(async r=>{
     const rs=await routeStops(r.route,r.dir);const fi=rs.findIndex(x=>x.stop===fs.stop);
     if(fi>=0)leg1.push({fs,r,rs,fi});
   })));
   const leg2=[];
-  await Promise.all(toRoutes.flatMap(({ts,routes})=>routes.slice(0,25).map(async r=>{
+  await Promise.all(toRoutes.flatMap(({ts,routes})=>routes.slice(0,40).map(async r=>{
     const rs=await routeStops(r.route,r.dir);const ti=rs.findIndex(x=>x.stop===ts.stop);
     if(ti>0)leg2.push({ts,r,rs,ti});
   })));
   const out=[];const seen=new Set();
   for(const a of leg1){
-    const down=new Map();a.rs.forEach((x,i)=>{if(i>a.fi)down.set(x.stop,i)});
+    const down=new Map();a.rs.forEach((x,i)=>{if(i>a.fi){down.set(x.stop,i);
+      const nm=trKmbStops[x.stop]?trKmbStops[x.stop].name_tc.replace(/[（(].*?[）)]/g,"").trim():"";
+      if(nm&&!down.has("n:"+nm))down.set("n:"+nm,i)}});
     for(const b of leg2){
       if(a.r.route===b.r.route)continue;
       for(let j=0;j<b.ti;j++){
         const sid=b.rs[j].stop;
-        if(down.has(sid)){
-          const total=(down.get(sid)-a.fi)+(b.ti-j);
+        const nm2=trKmbStops[sid]?trKmbStops[sid].name_tc.replace(/[（(].*?[）)]/g,"").trim():"";
+        const hit=down.has(sid)?sid:(nm2&&down.has("n:"+nm2)?"n:"+nm2:null);
+        if(hit){
+          const total=(down.get(hit)-a.fi)+(b.ti-j);
           const key=a.r.route+"|"+b.r.route+"|"+sid;
           if(seen.has(key))continue;seen.add(key);
-          out.push({a,b,transfer:trKmbStops[sid],leg1Stops:down.get(sid)-a.fi,leg2Stops:b.ti-j,total});
+          out.push({a,b,transfer:trKmbStops[sid],leg1Stops:down.get(hit)-a.fi,leg2Stops:b.ti-j,total});
           break;
         }
       }
