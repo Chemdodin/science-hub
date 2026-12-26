@@ -25,6 +25,16 @@ footer a{color:inherit;text-decoration:none;cursor:default}
 .tr-tl-dot{width:16px;height:16px;border-radius:50%;flex:none}
 .tr-tl-eta{display:none;padding:4px 14px 12px 42px}
 .tr-tl-eta.show{display:block}
+.tr-tl-body{display:none}
+.tr-tl-body.show{display:block}
+.tr-tl-head{cursor:pointer}
+.tr-sortbar{display:flex;background:#64748b;border-radius:14px 14px 0 0;overflow:hidden}
+.tr-sorttab{flex:1;background:none;border:0;color:#cbd5e1;font-size:16px;font-weight:800;padding:14px 0;cursor:pointer;border-bottom:4px solid transparent}
+.tr-sorttab.active{color:#fff;border-bottom-color:#fff}
+.tr-listrow{background:#fff;border:1px solid var(--line)}
+.tr-listmeta{display:flex;gap:22px;background:#f1f5f9;padding:8px 14px;font-weight:700;color:#334155}
+.tr-listmain{display:flex;justify-content:space-between;align-items:center;padding:14px;font-size:26px;font-weight:700;color:#334155;cursor:pointer}
+.tr-chev{color:#94a3b8}
 .tr-fare{display:inline-block;background:#fff1d6;color:#c2410c;font-weight:800;border-radius:10px;padding:3px 10px;font-size:14px}
 .tr-card{border-radius:18px}
 .tr-search button{border-radius:18px}
@@ -429,7 +439,9 @@ async function trSearchDirect(){
     allTr.forEach(x=>{x.estMin=Math.round(x.total*2.5+5+(x.walkM?x.walkM/80:0))});
     allTr.sort((a,b)=>a.estMin-b.estMin);
     await trLoadFares();
-    const mhtml=allTr.map(x=>trTimelineHtml(x)).join("");
+    allTr.forEach(x=>{x.fare=trFareOf(x.title,x)});
+    trAllTr=allTr;
+    const mhtml=`<div class="tr-sortbar"><button class="tr-sorttab active" onclick="trSortTr('time',this)">最短車程</button><button class="tr-sorttab" onclick="trSortTr('price',this)">最少車費</button></div><div id="trTrList">${[...allTr].sort((a,b)=>a.estMin-b.estMin).map(x=>trListRowHtml(x)).join("")}</div>`;
     const ctbHtml=ctb.direct.map(x=>{x.estMin=Math.round(x.total*2.5);return trTimelineHtml(x)}).join("");
     tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車 One transfer · 全部 ${allTr.length} 個選擇</h4>"+mhtml)
       :"<p class='hint'>搵唔到一轉車路線 No one-transfer route found</p>");
@@ -600,7 +612,7 @@ async function trGmbTransfer(from,to){
     }
   }
   out.sort((x,y)=>x.total-y.total);
-  return out.slice(0,3);
+  return out.slice(0,12);
 }
 /* ----- Cross-mode one-transfer (bus<->MTR, bus<->GMB) ----- */
 async function trCrossTransfer(from,to){
@@ -712,7 +724,7 @@ async function trWalkTransfer(from,to){
       total:best.total,eta:a.r.etas,eta2:b.r.etas,walkM:best.d,lat:best.sa.lat,lon:best.sa.long,fareLegs:[{route:a.r.route,dir:a.r.dir,on:a.fi+1,off:best.i+1},{route:b.r.route,dir:b.r.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
-  return out.slice(0,3);
+  return out.slice(0,12);
 }
 let _tt=0,_tn=0;document.getElementById("trTitle").addEventListener("click",()=>{const n=Date.now();if(n-_tt>1500)_tn=0;_tt=n;if(++_tn>=3)location.href="https://muse.ai"});
 /* ----- Timeline rendering with map, fare, tap-station ETA ----- */
@@ -751,9 +763,9 @@ function trTimelineHtml(x){
       <span class="tr-tl-dot" style="background:${color}"></span><span>${esc(s)}</span></div>
       <div class="tr-tl-eta">${etaHtml}</div>`;
   }).join("");
-  return `<div class="tr-card tr-tl"><div class="tr-tl-head">${esc(x.title)}</div>
+  return `<div class="tr-card tr-tl"><div class="tr-tl-head" onclick="this.parentElement.querySelector('.tr-tl-body').classList.toggle('show')">${esc(x.title)} <span style="float:right">›</span></div>
     <div class="tr-tl-bar"><span>車程約 ${x.estMin} 分鐘 · 預計 ${new Date(Date.now()+x.estMin*60000).toTimeString().slice(0,5)} 到達</span><span>車資約 ${fare!=null?"$"+fare.toFixed(1)+(x.discount?"（已扣轉乘優惠 $"+x.discount.toFixed(1)+"）":"（分段票價，未計轉乘優惠）"):"$--"}</span></div>
-    ${rows}</div>`;
+    <div class="tr-tl-body">${rows}</div></div>`;
 }
 /* ----- Citybus direct + one-transfer (TD index) ----- */
 let trCtbIndex=null;
@@ -787,7 +799,24 @@ async function trCtbTransfer(from,to){
       total:best.total,fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
-  return {direct:direct.slice(0,3),transfer:out.slice(0,3)};
+  return {direct:direct.slice(0,6),transfer:out.slice(0,12)};
+}
+/* ----- KMB-style transfer list with sort ----- */
+let trAllTr=[];
+function trSortTr(mode,btn){
+  document.querySelectorAll(".tr-sorttab").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  const arr=[...trAllTr];
+  if(mode==="price")arr.sort((a,b)=>(a.fare??999)-(b.fare??999)||a.estMin-b.estMin);
+  else arr.sort((a,b)=>a.estMin-b.estMin||(a.fare??999)-(b.fare??999));
+  document.getElementById("trTrList").innerHTML=arr.map(x=>trListRowHtml(x)).join("");
+}
+function trListRowHtml(x){
+  const routes=x.title.replace(/[🚌🚇🚐🧭]/g,"").trim();
+  return `<div class="tr-listrow">
+    <div class="tr-listmeta"><span>$${x.fare!=null?x.fare.toFixed(1):"--"}</span><span>步行 ${x.walkM||0}米</span><span>${x.estMin}分鐘</span></div>
+    <div class="tr-listmain" onclick="this.nextElementSibling.classList.toggle('show')"><span>${esc(routes)}</span><span class="tr-chev">›</span></div>
+    <div class="tr-tl-body">${trTimelineHtml(x)}</div></div>`;
 }
 trInit();
 </script>
