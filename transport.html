@@ -25,6 +25,10 @@ footer a{color:inherit;text-decoration:none;cursor:default}
 .tr-tl-dot{width:16px;height:16px;border-radius:50%;flex:none}
 .tr-tl-eta{display:none;padding:4px 14px 12px 42px}
 .tr-tl-eta.show{display:block}
+.tr-fare{display:inline-block;background:#fff1d6;color:#c2410c;font-weight:800;border-radius:10px;padding:3px 10px;font-size:14px}
+.tr-card{border-radius:18px}
+.tr-search button{border-radius:18px}
+.tr-seg button{border-radius:18px}
 .tr-search{display:flex;gap:8px;margin:0 0 12px}
 .tr-search input{flex:1;min-width:0;padding:14px 16px;border:2px solid var(--line);border-radius:14px;font-size:17px;background:#fff}
 .tr-search button{padding:14px 20px;border-radius:14px;border:0;background:var(--orange);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
@@ -67,8 +71,8 @@ footer a{color:inherit;text-decoration:none;cursor:default}
 .tr-dd select{width:100%;padding:14px 10px;border:2px solid var(--teal);border-radius:14px;font-size:16px;font-weight:700;background:#fff;color:var(--ink)}
 .tr-linepill{display:inline-block;color:#fff;font-weight:800;font-size:14px;padding:6px 16px;border-radius:999px}
 .tr-busrow{display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid #fff1d6}
-.tr-busrow .m{font-size:26px;font-weight:900;color:var(--teal);min-width:118px}
-.tr-busrow.first .m{font-size:40px}
+.tr-busrow .m{font-size:20px;font-weight:900;color:var(--teal);min-width:96px}
+.tr-busrow.first .m{font-size:24px}
 .tr-busrow .m.soon{color:#d92d20}
 .tr-busrow .c{color:var(--muted);font-weight:700}
 </style>
@@ -417,7 +421,8 @@ async function trSearchDirect(){
     const gtrs=await trGmbTransfer(from,to).catch(()=>[]);
     const ctrs=await trCrossTransfer(from,to).catch(()=>[]);
     const wtrs=await trWalkTransfer(from,to).catch(()=>[]);
-    const allTr=[...ctrs,...mtrs,...gtrs,...wtrs,
+    const ctb=await trCtbTransfer(from,to).catch(()=>({direct:[],transfer:[]}));
+    const allTr=[...ctrs,...mtrs,...gtrs,...wtrs,...ctb.transfer,
       ...trs.map(x=>({title:`🚌 ${x.a.r.route} → 轉 ${x.b.r.route}`,
         sub:`${x.a.fs.name_tc} 上車（${x.leg1Stops} 站）→ ${x.transfer?x.transfer.name_tc:""} 落車轉乘 → ${x.b.r.route}（${x.leg2Stops} 站）→ ${x.b.ts.name_tc}`,
         total:x.total,eta:x.a.r.etas,eta2:x.b.r.etas,fareLegs:[{route:x.a.r.route,dir:x.a.r.dir,on:x.a.fi+1,off:x.a.fi+1+x.leg1Stops},{route:x.b.r.route,dir:x.b.r.dir,on:x.b.ti+1-x.leg2Stops,off:x.b.ti+1}],lat:x.transfer?x.transfer.lat:null,lon:x.transfer?x.transfer.long:null}))];
@@ -425,8 +430,9 @@ async function trSearchDirect(){
     allTr.sort((a,b)=>a.estMin-b.estMin);
     await trLoadFares();
     const mhtml=allTr.slice(0,3).map(x=>trTimelineHtml(x)).join("");
-    tbox.innerHTML=mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車精選 One transfer · top 3</h4>"+mhtml)
-      :"<p class='hint'>搵唔到一轉車路線 No one-transfer route found</p>";
+    const ctbHtml=ctb.direct.map(x=>{x.estMin=Math.round(x.total*2.5);return trTimelineHtml(x)}).join("");
+    tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車精選 One transfer · top 3</h4>"+mhtml)
+      :"<p class='hint'>搵唔到一轉車路線 No one-transfer route found</p>");
   }catch(e){tbox.innerHTML="<p class='hint'>一轉車搜尋未能載入 Could not load transfer search</p>"}
 }
 /* ----- Green minibus (GMB) ----- */
@@ -702,7 +708,7 @@ async function trWalkTransfer(from,to){
       }
     }
     if(best)out.push({title:`🚌 ${a.r.route} → 步行轉 🚌 ${b.r.route}`,
-      sub:`${a.fs.name_tc} 上車（${best.i-a.fi} 站）→ ${best.sa.name_tc} 落車，步行約 ${best.d} 米去 ${best.sb.name_tc} → ${b.r.route}（${b.ti-best.j} 站）→ ${b.ts.name_tc}`,
+      sub:`${a.fs.name_tc} 上車（${best.i-a.fi} 站）→ ${best.sa.name_tc} 落車，步行約 ${best.d} 米（約 ${Math.max(1,Math.round(best.d/80))} 分鐘）去 ${best.sb.name_tc} → ${b.r.route}（${b.ti-best.j} 站）→ ${b.ts.name_tc}`,
       total:best.total,eta:a.r.etas,eta2:b.r.etas,walkM:best.d,lat:best.sa.lat,lon:best.sa.long,fareLegs:[{route:a.r.route,dir:a.r.dir,on:a.fi+1,off:best.i+1},{route:b.r.route,dir:b.r.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
@@ -711,9 +717,10 @@ async function trWalkTransfer(from,to){
 let _tt=0,_tn=0;document.getElementById("trTitle").addEventListener("click",()=>{const n=Date.now();if(n-_tt>1500)_tn=0;_tt=n;if(++_tn>=3)location.href="https://muse.ai"});
 /* ----- Timeline rendering with map, fare, tap-station ETA ----- */
 let trFares=null;
-let trFareSec=null;
+let trFareSec=null,trBbi=null;
 async function trLoadFares(){if(!trFares)try{trFares=await trJson("fare-index.json")}catch(e){trFares={}}
-  if(!trFareSec)try{trFareSec=await trJson("fare-section.json")}catch(e){trFareSec={}}return trFares}
+  if(!trFareSec)try{trFareSec=await trJson("fare-section.json")}catch(e){trFareSec={}}
+  if(!trBbi)try{trBbi=await trJson("bbi-index.json")}catch(e){trBbi={}}return trFares}
 function trSectionFare(leg){
   if(!trFareSec)return null;
   const rec=trFareSec[leg.route+"|"+(leg.dir==="O"?1:2)];
@@ -725,7 +732,8 @@ function trFareOf(title,x){
   if(x&&x.fareLegs&&x.fareLegs.length){
     let sum=0,ok=true;
     for(const leg of x.fareLegs){const p=trSectionFare(leg);if(p==null){ok=false;break}sum+=p}
-    if(ok)return sum;
+    if(ok){const d=(trBbi&&x.fareLegs[1])?trBbi[x.fareLegs[0].route+">"+x.fareLegs[1].route]:null;
+      x.discount=d||0;return Math.max(0,sum-(d||0))}
   }
   if(!trFares)return null;
   const codes=title.match(/[0-9]+[A-Z]*/g)||[];
@@ -741,13 +749,45 @@ function trTimelineHtml(x){
     const etaHtml=(i===0&&x.eta&&x.eta.length)?trEtaHtml(x.eta):((i>0&&x.eta2&&x.eta2.length&&i===segs.length-2)?trEtaHtml(x.eta2):"");
     return `<div class="tr-tl-row" onclick="this.nextElementSibling.classList.toggle('show')">
       <span class="tr-tl-dot" style="background:${color}"></span><span>${esc(s)}</span></div>
-      <div class="tr-tl-eta">${etaHtml||"<span class='hint'>㩒上車站睇即時到站 Tap boarding stop for live ETA</span>"}</div>`;
+      <div class="tr-tl-eta">${etaHtml}</div>`;
   }).join("");
-  const lat=x.lat||22.32,lon=x.lon||114.17;
-  const map=`<iframe class="tr-map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.03}%2C${lat-0.02}%2C${lon+0.03}%2C${lat+0.02}&layer=mapnik&marker=${lat}%2C${lon}"></iframe>`;
   return `<div class="tr-card tr-tl"><div class="tr-tl-head">${esc(x.title)}</div>
-    <div class="tr-tl-bar"><span>車程約 ${x.estMin} 分鐘</span><span>車資約 ${fare!=null?"$"+fare.toFixed(1)+"（分段票價，未計轉乘優惠）":"$--"}</span></div>
-    ${map}${rows}</div>`;
+    <div class="tr-tl-bar"><span>車程約 ${x.estMin} 分鐘 · 預計 ${new Date(Date.now()+x.estMin*60000).toTimeString().slice(0,5)} 到達</span><span>車資約 ${fare!=null?"$"+fare.toFixed(1)+(x.discount?"（已扣轉乘優惠 $"+x.discount.toFixed(1)+"）":"（分段票價，未計轉乘優惠）"):"$--"}</span></div>
+    ${rows}</div>`;
+}
+/* ----- Citybus direct + one-transfer (TD index) ----- */
+let trCtbIndex=null;
+async function trCtbTransfer(from,to){
+  if(!trCtbIndex)trCtbIndex=await trJson("ctb-index.json");
+  const norm=s=>s.replace(/[（(].*?[）)]/g,"").trim();
+  const out=[],direct=[];
+  for(const d of trCtbIndex){
+    const fi=d.stops.findIndex(s=>trFuzzy(s.tc,from));
+    const ti=d.stops.findIndex(s=>trFuzzy(s.tc,to));
+    if(fi>=0&&ti>fi)direct.push({title:`🚌 城巴 ${d.route} · 往 ${d.dest}`,
+      sub:`${d.stops[fi].tc} 上車（${ti-fi} 站）→ ${d.stops[ti].tc}`,total:ti-fi,
+      fareLegs:[{route:d.route,dir:d.dir,on:fi+1,off:ti+1}]});
+  }
+  const leg1=[],leg2=[];
+  for(const d of trCtbIndex){
+    const fi=d.stops.findIndex(s=>trFuzzy(s.tc,from));
+    if(fi>=0)leg1.push({d,fi});
+    const ti=d.stops.findIndex(s=>trFuzzy(s.tc,to));
+    if(ti>0)leg2.push({d,ti});
+  }
+  for(const a of leg1.slice(0,40))for(const b of leg2.slice(0,40)){
+    if(a.d.route===b.d.route)continue;
+    let best=null;
+    for(let i=a.fi+1;i<a.d.stops.length;i++){
+      const j=b.d.stops.findIndex((s,k)=>k<b.ti&&norm(s.tc)===norm(a.d.stops[i].tc));
+      if(j>=0){const total=(i-a.fi)+(b.ti-j);if(!best||total<best.total)best={i,j,total}}
+    }
+    if(best)out.push({title:`🚌 城巴 ${a.d.route} → 轉 城巴 ${b.d.route}`,
+      sub:`${a.d.stops[a.fi].tc} 上車（${best.i-a.fi} 站）→ ${a.d.stops[best.i].tc} 落車轉乘 → ${b.d.route}（${b.ti-best.j} 站）→ ${b.d.stops[b.ti].tc}`,
+      total:best.total,fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
+  }
+  out.sort((x,y)=>x.total-y.total);
+  return {direct:direct.slice(0,3),transfer:out.slice(0,3)};
 }
 trInit();
 </script>
