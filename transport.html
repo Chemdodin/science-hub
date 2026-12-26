@@ -429,9 +429,9 @@ async function trSearchDirect(){
     allTr.forEach(x=>{x.estMin=Math.round(x.total*2.5+5+(x.walkM?x.walkM/80:0))});
     allTr.sort((a,b)=>a.estMin-b.estMin);
     await trLoadFares();
-    const mhtml=allTr.slice(0,3).map(x=>trTimelineHtml(x)).join("");
+    const mhtml=allTr.map(x=>trTimelineHtml(x)).join("");
     const ctbHtml=ctb.direct.map(x=>{x.estMin=Math.round(x.total*2.5);return trTimelineHtml(x)}).join("");
-    tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車精選 One transfer · top 3</h4>"+mhtml)
+    tbox.innerHTML=(ctbHtml?("<h4 style='margin:14px 0 6px'>🚌 城巴直達 Citybus direct</h4>"+ctbHtml):"")+(mhtml?("<h4 style='margin:14px 0 6px'>🔀 一轉車 One transfer · 全部 ${allTr.length} 個選擇</h4>"+mhtml)
       :"<p class='hint'>搵唔到一轉車路線 No one-transfer route found</p>");
   }catch(e){tbox.innerHTML="<p class='hint'>一轉車搜尋未能載入 Could not load transfer search</p>"}
 }
