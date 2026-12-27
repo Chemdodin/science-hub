@@ -814,9 +814,10 @@ function trSortTr(mode,btn){
 }
 function trListRowHtml(x){
   const routes=x.title.replace(/[🚌🚇🚐🧭]/g,"").trim();
+  const idx=trAllTr.indexOf(x);
   return `<div class="tr-listrow">
     <div class="tr-listmeta"><span>$${x.fare!=null?x.fare.toFixed(1):"--"}</span><span>步行 ${x.walkM||0}米</span><span>${x.estMin}分鐘</span></div>
-    <div class="tr-listmain" onclick="this.nextElementSibling.classList.toggle('show')"><span>${esc(routes)}</span><span class="tr-chev">›</span></div>
+    <div class="tr-listmain" onclick="trExpandRow(this,${idx})"><span>${esc(routes)}</span><span class="tr-chev">›</span></div>
     <div class="tr-tl-body">${trTimelineHtml(x)}</div></div>`;
 }
 /* ----- Fast KMB index transfer (TD data, no live route-stop fetching) ----- */
@@ -854,13 +855,38 @@ async function trKmbIdxTransfer(from,to){
     }
     if(best)out.push({title:`🚌 ${a.d.route} → ${best.walk?"步行轉":"轉"} 🚌 ${b.d.route}`,
       sub:`${a.d.stops[a.fi].tc} 上車（${best.i-a.fi} 站）→ ${a.d.stops[best.i].tc} 落車${best.walk?`，步行約 ${best.walk} 米（約 ${Math.max(1,Math.round(best.walk/80))} 分鐘）去 ${b.d.stops[best.j].tc}`:"轉乘"} → ${b.d.route}（${b.ti-best.j} 站）→ ${b.d.stops[b.ti].tc}`,
-      total:best.total,walkM:best.walk,
+      total:best.total,walkM:best.walk,board1:a.d.stops[a.fi].tc,board2:b.d.stops[best.j].tc,
       fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
   const seen=new Set(),ded=[];
   for(const x of out){if(seen.has(x.title))continue;seen.add(x.title);ded.push(x)}
   return {direct:direct.slice(0,6),transfer:ded.slice(0,20)};
+}
+
+/* ----- Lazy ETA on expand ----- */
+let trStopByName=null;
+async function trEtaFor(route,stopName){
+  if(!trStopByName){
+    const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;
+    trStopByName={};for(const s of all){if(!trStopByName[s.name_tc])trStopByName[s.name_tc]=s.stop}
+  }
+  let sid=trStopByName[stopName];
+  if(!sid){const k=Object.keys(trStopByName).find(n=>n.includes(stopName)||stopName.includes(n));sid=k?trStopByName[k]:null}
+  if(!sid)return null;
+  const d=await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${sid}/${route}/1`);
+  return (d.data||[]).filter(e=>e.eta).slice(0,3);
+}
+async function trExpandRow(el,idx){
+  const body=el.nextElementSibling;body.classList.toggle('show');
+  if(!body.classList.contains('show')||body.dataset.etaLoaded)return;
+  body.dataset.etaLoaded=1;
+  const x=trAllTr[idx];if(!x||!x.fareLegs)return;
+  const slots=body.querySelectorAll('.tr-tl-eta');
+  const jobs=[];
+  if(x.board1&&slots[0])jobs.push(trEtaFor(x.fareLegs[0].route,x.board1).then(eta=>{if(eta&&eta.length)slots[0].innerHTML=trEtaHtml(eta);slots[0].classList.add('show')}).catch(()=>{}));
+  if(x.board2&&x.fareLegs[1]&&slots[slots.length-2])jobs.push(trEtaFor(x.fareLegs[1].route,x.board2).then(eta=>{if(eta&&eta.length)slots[slots.length-2].innerHTML=trEtaHtml(eta);slots[slots.length-2].classList.add('show')}).catch(()=>{}));
+  await Promise.all(jobs);
 }
 trInit();
 </script>
