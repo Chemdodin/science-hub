@@ -871,11 +871,16 @@ async function trEtaFor(route,stopName){
     const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;
     trStopByName={};for(const s of all){if(!trStopByName[s.name_tc])trStopByName[s.name_tc]=s.stop}
   }
-  let sid=trStopByName[stopName];
-  if(!sid){const k=Object.keys(trStopByName).find(n=>n.includes(stopName)||stopName.includes(n));sid=k?trStopByName[k]:null}
-  if(!sid)return null;
-  const d=await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${sid}/${route}/1`);
-  return (d.data||[]).filter(e=>e.eta).slice(0,3);
+  const norm=s=>s.replace(/[\s\-－·]/g,"");
+  const cands=Object.keys(trStopByName).filter(n=>norm(n)===norm(stopName)||norm(n).includes(norm(stopName))||norm(stopName).includes(norm(n)));
+  for(const name of cands.slice(0,6)){
+    try{
+      const d=await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${trStopByName[name]}/${route}/1`);
+      const eta=(d.data||[]).filter(e=>e.eta).slice(0,3);
+      if(eta.length)return eta;
+    }catch(e){}
+  }
+  return null;
 }
 async function trExpandRow(el,idx){
   const body=el.nextElementSibling;body.classList.toggle('show');
