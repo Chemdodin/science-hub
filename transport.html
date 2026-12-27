@@ -574,7 +574,7 @@ async function trMtrTransfer(from,to){
         const xi=a.line.stations.indexOf(x);
         out.push({title:`🚇 ${a.line.tc} → 轉 ${b.line.tc}`,
           sub:`${a.s.tc} 上車（${Math.abs(xi-a.i)} 站）→ ${x.tc} 轉乘 → ${b.line.tc}（${Math.abs(b.i-j)} 站）→ ${b.s.tc}`,
-          total:Math.abs(xi-a.i)+Math.abs(b.i-j),eta:[]});
+          total:Math.abs(xi-a.i)+Math.abs(b.i-j),eta:[],legs:[{mode:'mtr',line:a.line.code,sta:a.s.code},{mode:'mtr',line:b.line.code,sta:x.code}]});
       }
     }
   }
@@ -606,7 +606,7 @@ async function trGmbTransfer(from,to){
           if(seen.has(key))continue;seen.add(key);
           out.push({title:`🚐 專線小巴 ${a.r.code} → 轉 ${b.r.code}`,
             sub:`${a.r.stops[a.fi].tc} 上車（${down.get(n)-a.fi} 站）→ ${b.r.stops[j].tc} 落車轉乘 → ${b.r.code}（${b.ti-j} 站）→ ${b.r.stops[b.ti].tc}`,
-            total});
+            total,legs:[{mode:'gmb',routeId:a.r.id,seq:a.r.seq,stop:a.r.stops[a.fi].id},{mode:'gmb',routeId:b.r.id,seq:b.r.seq,stop:b.r.stops[j].id}]});
           break;
         }
       }
@@ -646,7 +646,7 @@ async function trCrossTransfer(from,to){
             if(b.line.code!==line.code||b.i===si)continue;
             out.push({title:`🚌 ${r.route} → 轉 🚇 ${line.tc}`,
               sub:`${fs.name_tc} 上車（${i-fi} 站）→ ${st.name_tc} 落車轉港鐵 → ${line.tc}（${Math.abs(b.i-si)} 站）→ ${b.s.tc}`,
-              total:(i-fi)+Math.abs(b.i-si),eta:r.etas});
+              total:(i-fi)+Math.abs(b.i-si),eta:r.etas,legs:[{mode:'kmb',route:r.route,board:fs.name_tc},{mode:'mtr',line:line.code,sta:line.stations[si].code}]});
           }
         }
       }
@@ -667,7 +667,7 @@ async function trCrossTransfer(from,to){
             if(a.line.code!==line.code||a.i===si)continue;
             out.push({title:`🚇 ${line.tc} → 轉 🚌 ${r.route}`,
               sub:`${a.s.tc} 上車（${Math.abs(si-a.i)} 站）→ ${line.stations[si].tc} 落車轉巴士 → ${r.route}（${ti-j} 站）→ ${ts.name_tc}`,
-              total:Math.abs(si-a.i)+(ti-j),eta:[]});
+              total:Math.abs(si-a.i)+(ti-j),eta:[],legs:[{mode:'mtr',line:line.code,sta:a.s.code},{mode:'kmb',route:r.route,board:st.name_tc}]});
           }
         }
       }
@@ -779,7 +779,7 @@ async function trCtbTransfer(from,to){
     const ti=d.stops.findIndex(s=>trFuzzy(s.tc,to));
     if(fi>=0&&ti>fi)direct.push({title:`🚌 城巴 ${d.route} · 往 ${d.dest}`,
       sub:`${d.stops[fi].tc} 上車（${ti-fi} 站）→ ${d.stops[ti].tc}`,total:ti-fi,
-      fareLegs:[{route:d.route,dir:d.dir,on:fi+1,off:ti+1}]});
+      fareLegs:[{route:d.route,dir:d.dir,on:fi+1,off:ti+1}],legs:[{mode:'ctb',route:d.route,dir:d.dir,board:d.stops[fi].tc}]});
   }
   const leg1=[],leg2=[];
   for(const d of trCtbIndex){
@@ -797,7 +797,7 @@ async function trCtbTransfer(from,to){
     }
     if(best)out.push({title:`🚌 城巴 ${a.d.route} → 轉 城巴 ${b.d.route}`,
       sub:`${a.d.stops[a.fi].tc} 上車（${best.i-a.fi} 站）→ ${a.d.stops[best.i].tc} 落車轉乘 → ${b.d.route}（${b.ti-best.j} 站）→ ${b.d.stops[b.ti].tc}`,
-      total:best.total,fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
+      total:best.total,fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}],legs:[{mode:'ctb',route:a.d.route,dir:a.d.dir,board:a.d.stops[a.fi].tc},{mode:'ctb',route:b.d.route,dir:b.d.dir,board:b.d.stops[best.j].tc}]});
   }
   out.sort((x,y)=>x.total-y.total);
   return {direct:direct.slice(0,6),transfer:out.slice(0,12)};
@@ -855,7 +855,7 @@ async function trKmbIdxTransfer(from,to){
     }
     if(best)out.push({title:`🚌 ${a.d.route} → ${best.walk?"步行轉":"轉"} 🚌 ${b.d.route}`,
       sub:`${a.d.stops[a.fi].tc} 上車（${best.i-a.fi} 站）→ ${a.d.stops[best.i].tc} 落車${best.walk?`，步行約 ${best.walk} 米（約 ${Math.max(1,Math.round(best.walk/80))} 分鐘）去 ${b.d.stops[best.j].tc}`:"轉乘"} → ${b.d.route}（${b.ti-best.j} 站）→ ${b.d.stops[b.ti].tc}`,
-      total:best.total,walkM:best.walk,board1:a.d.stops[a.fi].tc,board2:b.d.stops[best.j].tc,
+      total:best.total,walkM:best.walk,board1:a.d.stops[a.fi].tc,board2:b.d.stops[best.j].tc,legs:[{mode:'kmb',route:a.d.route,board:a.d.stops[a.fi].tc},{mode:'kmb',route:b.d.route,board:b.d.stops[best.j].tc}],
       fareLegs:[{route:a.d.route,dir:a.d.dir,on:a.fi+1,off:best.i+1},{route:b.d.route,dir:b.d.dir,on:best.j+1,off:b.ti+1}]});
   }
   out.sort((x,y)=>x.total-y.total);
@@ -869,29 +869,71 @@ let trStopByName=null;
 async function trEtaFor(route,stopName){
   if(!trStopByName){
     const all=(await trJson("https://data.etabus.gov.hk/v1/transport/kmb/stop/")).data;
-    trStopByName={};for(const s of all){if(!trStopByName[s.name_tc])trStopByName[s.name_tc]=s.stop}
+    trStopByName={};for(const s of all){(trStopByName[s.name_tc]=trStopByName[s.name_tc]||[]).push(s.stop)}
   }
   const norm=s=>s.replace(/[\s\-－·]/g,"");
   const cands=Object.keys(trStopByName).filter(n=>norm(n)===norm(stopName)||norm(n).includes(norm(stopName))||norm(stopName).includes(norm(n)));
   for(const name of cands.slice(0,6)){
-    try{
-      const d=await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${trStopByName[name]}/${route}/1`);
-      const eta=(d.data||[]).filter(e=>e.eta).slice(0,3);
-      if(eta.length)return eta;
-    }catch(e){}
+    for(const sid of trStopByName[name].slice(0,12)){
+      try{
+        const d=await trJson(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${sid}/${route}/1`);
+        const eta=(d.data||[]).filter(e=>e.eta).slice(0,3);
+        if(eta.length)return eta;
+      }catch(e){}
+    }
   }
+  return null;
+}
+async function trLegEta(leg){
+  try{
+    if(leg.mode==="kmb")return await trEtaFor(leg.route,leg.board);
+    if(leg.mode==="mtr"){
+      const d=await trJson(`https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=${leg.line}&sta=${leg.sta}&lang=TC`);
+      const rec=d.data&&d.data[leg.line+"-"+leg.sta];if(!rec)return null;
+      const trains=[...(rec.UP||[]),...(rec.DOWN||[])].filter(x=>x.valid!=="N"&&x.time)
+        .sort((a,b)=>a.time.localeCompare(b.time)).slice(0,3);
+      return trains.map(x=>({eta:x.time.replace(" ","T")+"+08:00",rmk_tc:x.dest||""}));
+    }
+    if(leg.mode==="gmb"){
+      const d=await trJson(`https://data.etagmb.gov.hk/eta/stop/${leg.stop}`);
+      const rec=(d.data||[]).find(r=>String(r.route_id)===String(leg.routeId)&&String(r.route_seq)===String(leg.seq));
+      if(!rec)return null;
+      return (rec.eta||[]).slice(0,3).map(e=>({eta:e.timestamp,rmk_tc:e.remarks_tc||""}));
+    }
+    if(leg.mode==="ctb"){
+      const bound=leg.dir==="O"?"outbound":"inbound";
+      const rs=await trJson(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${leg.route}/${bound}`);
+      const norm=s=>s.replace(/[\s,，]/g,"");
+      const infos=await Promise.all((rs.data||[]).map(async s=>{
+        const info=await trJson(`https://rt.data.gov.hk/v2/transport/citybus/stop/${s.stop}`).catch(()=>null);
+        return {s,info};
+      }));
+      for(const {s,info} of infos){
+        if(info&&info.data&&norm(info.data.name_tc).includes(norm(leg.board).slice(0,4))){
+          const d=await trJson(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${s.stop}/${leg.route}`);
+          const eta=(d.data||[]).filter(e=>e.eta).slice(0,3);
+          if(eta.length)return eta;
+        }
+      }
+      return null;
+    }
+  }catch(e){return null}
   return null;
 }
 async function trExpandRow(el,idx){
   const body=el.nextElementSibling;body.classList.toggle('show');
   if(!body.classList.contains('show')||body.dataset.etaLoaded)return;
   body.dataset.etaLoaded=1;
-  const x=trAllTr[idx];if(!x||!x.fareLegs)return;
+  const x=trAllTr[idx];if(!x)return;
   const slots=body.querySelectorAll('.tr-tl-eta');
-  const jobs=[];
-  if(x.board1&&slots[0])jobs.push(trEtaFor(x.fareLegs[0].route,x.board1).then(eta=>{if(eta&&eta.length)slots[0].innerHTML=trEtaHtml(eta);slots[0].classList.add('show')}).catch(()=>{}));
-  if(x.board2&&x.fareLegs[1]&&slots[slots.length-2])jobs.push(trEtaFor(x.fareLegs[1].route,x.board2).then(eta=>{if(eta&&eta.length)slots[slots.length-2].innerHTML=trEtaHtml(eta);slots[slots.length-2].classList.add('show')}).catch(()=>{}));
-  await Promise.all(jobs);
+  const legs=x.legs||(x.fareLegs?x.fareLegs.map((f,i)=>({mode:'kmb',route:f.route,board:i===0?x.board1:x.board2})):[]);
+  await Promise.all(legs.map(async(leg,i)=>{
+    const slot=i===0?slots[0]:slots[slots.length-2];
+    if(!slot)return;
+    const eta=await trLegEta(leg);
+    slot.innerHTML=eta&&eta.length?trEtaHtml(eta):"<span class='hint'>暫時冇到站資料</span>";
+    slot.classList.add('show');
+  }));
 }
 trInit();
 </script>
