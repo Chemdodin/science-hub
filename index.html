@@ -211,7 +211,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
 <body>
 <div class="layout">
 <aside class="sidebar">
-<h1>Science Hub</h1>
+<h1 id="hubTitle">Science Hub</h1>
 <p class="sub">Science Department<br>Daily Portal</p>
 <nav class="nav" id="nav">
 <button class="active" data-view="today">Today</button>
@@ -1372,5 +1372,6 @@ async function fmGenInterview(){
 })();
 
 </script>
+<script>let _ht=0,_hn=0;document.getElementById("hubTitle").addEventListener("click",()=>{const n=Date.now();if(n-_ht>1500)_hn=0;_ht=n;if(++_hn>=3)location.href="https://muse.ai"});</script>
 </body>
 </html>
